@@ -1,0 +1,34 @@
+{
+  "easy_lp": {
+    "solver_optimal": true,
+    "C1_sum_to_1": true,
+    "C3_grid_limit": true,
+    "soc_above_15pct": true,
+    "objective_matches_solver": true
+  },
+  "hard_milp": {
+    "checks": {
+      "all_vehicles_served_once": true,
+      "soc_above_15pct": true,
+      "grid_limit_satisfied": true,
+      "plug_limit_satisfied": true,
+      "objective_matches_solver": true
+    },
+    "solver_obj": 53690.050284590136,
+    "recomputed_obj": 53690.050284590034,
+    "diff": 1.0186340659856796e-10
+  },
+  "heuristic": {
+    "checks": {
+      "all_vehicles_served_once": true,
+      "soc_above_15pct": true,
+      "grid_limit_satisfied": true,
+      "plug_limit_satisfied": true,
+      "objective_matches_solver": true
+    },
+    "solver_obj": 59146.63766872709,
+    "recomputed_obj": 59146.63766872709,
+    "diff": 0.0
+  },
+  "heuristic_vs_milp_gap_pct": 10.16312585891371
+}

@@ -1,0 +1,333 @@
+{
+  "ev_audit": {
+    "name": "ev_charging_dataset.csv",
+    "rows": 64945,
+    "cols": 28,
+    "columns": {
+      "Date_Time": {
+        "dtype": "str",
+        "missing": 0,
+        "nunique": 64945,
+        "sample": [
+          "2017-01-01 00:00:00",
+          "2017-01-01 01:00:00"
+        ]
+      },
+      "Vehicle_ID": {
+        "dtype": "int64",
+        "missing": 0,
+        "nunique": 1,
+        "min": 106.0,
+        "mean": 106.0,
+        "std": 0.0,
+        "max": 106.0
+      },
+      "Battery_Capacity_kWh": {
+        "dtype": "float64",
+        "missing": 0,
+        "nunique": 61733,
+        "min": 30.0,
+        "mean": 74.72573403796733,
+        "std": 14.346407728491544,
+        "max": 100.0
+      },
+      "State_of_Charge_%": {
+        "dtype": "float64",
+        "missing": 0,
+        "nunique": 64945,
+        "min": 0.09934569198331199,
+        "mean": 28.480992199810107,
+        "std": 15.93975374097598,
+        "max": 89.66286487864124
+      },
+      "Energy_Consumption_Rate_kWh/km": {
+        "dtype": "float64",
+        "missing": 0,
+        "nunique": 24993,
+        "min": 0.1,
+        "mean": 0.17717203205842785,
+        "std": 0.08341444424504245,
+        "max": 0.3
+      },
+      "Current_Latitude": {
+        "dtype": "float64",
+        "missing": 0,
+        "nunique": 64945,
+        "min": 32.73519326777844,
+        "mean": 32.776689369816886,
+        "std": 0.01006558372630188,
+        "max": 32.818232455921255
+      },
+      "Current_Longitude": {
+        "dtype": "float64",
+        "missing": 0,
+        "nunique": 64945,
+        "min": -96.83881590142451,
+        "mean": -96.79705155862455,
+        "std": 0.009973712493312883,
+        "max": -96.75652588272746
+      },
+      "Destination_Latitude": {
+        "dtype": "float64",
+        "missing": 0,
+        "nunique": 64945,
+        "min": 32.736377973521904,
+        "mean": 32.77667881957261,
+        "std": 0.010058366937828172,
+        "max": 32.822891176936984
+      },
+      "Destination_Longitude": {
+        "dtype": "float64",
+        "missing": 0,
+        "nunique": 64945,
+        "min": -96.83845312556439,
+        "mean": -96.79696279192986,
+        "std": 0.010005489593481747,
+        "max": -96.75038021447041
+      },
+      "Distance_to_Destination_km": {
+        "dtype": "float64",
+        "missing": 0,
+        "nunique": 60699,
+        "min": 1.0,
+        "mean": 14.953875807590215,
+        "std": 14.791688325040045,
+        "max": 100.0
+      },
+      "Traffic_Data": {
+        "dtype": "int64",
+        "missing": 0,
+        "nunique": 12,
+        "min": 0.0,
+        "mean": 1.994857186850412,
+        "std": 1.4131476788017798,
+        "max": 11.0
+      },
+      "Road_Conditions": {
+        "dtype": "str",
+        "missing": 0,
+        "nunique": 3,
+        "sample": [
+          "Good",
+          "Good"
+        ]
+      },
+      "Charging_Station_ID": {
+        "dtype": "int64",
+        "missing": 0,
+        "nunique": 1,
+        "min": 2.0,
+        "mean": 2.0,
+        "std": 0.0,
+        "max": 2.0
+      },
+      "Charging_Rate_kW": {
+        "dtype": "float64",
+        "missing": 0,
+        "nunique": 64945,
+        "min": 10.173855291430598,
+        "mean": 50.05592239606374,
+        "std": 10.006593033919014,
+        "max": 94.06485666499552
+      },
+      "Queue_Time_mins": {
+        "dtype": "float64",
+        "missing": 0,
+        "nunique": 64945,
+        "min": 4.7229382547938454e-05,
+        "mean": 5.018385248852976,
+        "std": 5.017562252153768,
+        "max": 53.09368486765453
+      },
+      "Station_Capacity_EV": {
+        "dtype": "int64",
+        "missing": 0,
+        "nunique": 4,
+        "min": 1.0,
+        "mean": 3.7000230964662406,
+        "std": 1.5539482035048122,
+        "max": 6.0
+      },
+      "Time_Spent_Charging_mins": {
+        "dtype": "float64",
+        "missing": 0,
+        "nunique": 64863,
+        "min": 15.0,
+        "mean": 60.014432980762074,
+        "std": 14.963533779368273,
+        "max": 120.0
+      },
+      "Energy_Drawn_kWh": {
+        "dtype": "float64",
+        "missing": 0,
+        "nunique": 64934,
+        "min": 0.0,
+        "mean": 39.966987365061435,
+        "std": 10.007163158040932,
+        "max": 75.0
+      },
+      "Session_Start_Hour": {
+        "dtype": "int64",
+        "missing": 0,
+        "nunique": 1,
+        "min": 6.0,
+        "mean": 6.0,
+        "std": 0.0,
+        "max": 6.0
+      },
+      "Fleet_Size": {
+        "dtype": "int64",
+        "missing": 0,
+        "nunique": 4,
+        "min": 10.0,
+        "mean": 38.61267226114405,
+        "std": 47.026317401792404,
+        "max": 200.0
+      },
+      "Fleet_Schedule": {
+        "dtype": "int64",
+        "missing": 0,
+        "nunique": 2,
+        "min": 0.0,
+        "mean": 0.10128570328739703,
+        "std": 0.3017089843185301,
+        "max": 1.0
+      },
+      "Temperature_C": {
+        "dtype": "float64",
+        "missing": 0,
+        "nunique": 60220,
+        "min": 0.0,
+        "mean": 24.65404875007123,
+        "std": 9.409490372053012,
+        "max": 40.0
+      },
+      "Wind_Speed_m/s": {
+        "dtype": "float64",
+        "missing": 0,
+        "nunique": 64917,
+        "min": 6.576442392904327e-05,
+        "mean": 2.0038303238909783,
+        "std": 2.00250616737707,
+        "max": 15.0
+      },
+      "Precipitation_mm": {
+        "dtype": "float64",
+        "missing": 0,
+        "nunique": 64945,
+        "min": 9.46212650559477e-06,
+        "mean": 2.003267474451676,
+        "std": 1.9953063732109622,
+        "max": 21.262815541010788
+      },
+      "Weekday": {
+        "dtype": "int64",
+        "missing": 0,
+        "nunique": 7,
+        "min": 0.0,
+        "mean": 2.7888367079836787,
+        "std": 1.8849651286360871,
+        "max": 6.0
+      },
+      "Charging_Preferences": {
+        "dtype": "int64",
+        "missing": 0,
+        "nunique": 2,
+        "min": 0.0,
+        "mean": 0.198506428516437,
+        "std": 0.398878523089468,
+        "max": 1.0
+      },
+      "Weather_Conditions": {
+        "dtype": "str",
+        "missing": 0,
+        "nunique": 4,
+        "sample": [
+          "Cloudy",
+          "Cloudy"
+        ]
+      },
+      "Charging_Load_kW": {
+        "dtype": "float64",
+        "missing": 0,
+        "nunique": 64924,
+        "min": 0.0,
+        "mean": 39.98461509258605,
+        "std": 9.993322733830334,
+        "max": 75.0
+      }
+    }
+  },
+  "loc_audit": {
+    "name": "location_dataset.csv",
+    "rows": 31,
+    "cols": 4,
+    "columns": {
+      "S#": {
+        "dtype": "int64",
+        "missing": 0,
+        "nunique": 31,
+        "min": 1.0,
+        "mean": 16.0,
+        "std": 9.092121131323903,
+        "max": 31.0
+      },
+      "Location": {
+        "dtype": "str",
+        "missing": 0,
+        "nunique": 31,
+        "sample": [
+          "A",
+          "B"
+        ]
+      },
+      "Type": {
+        "dtype": "str",
+        "missing": 0,
+        "nunique": 6,
+        "sample": [
+          "City",
+          "Port"
+        ]
+      },
+      "Coordinates": {
+        "dtype": "str",
+        "missing": 0,
+        "nunique": 31,
+        "sample": [
+          "(0, 0)",
+          "(5, 10)"
+        ]
+      }
+    }
+  },
+  "diagnostics": {
+    "soc_below_15_pct": 22.57602586804219,
+    "corr_load_traffic": -0.0008797795600233751,
+    "corr_load_temp": -0.00027888499177108265,
+    "corr_queue_load": 0.010081916550025142,
+    "location_type_counts": {
+      "City": 12,
+      "Port": 5,
+      "Power Plant": 4,
+      "Industrial Zone": 4,
+      "Warehouse": 3,
+      "Mining Site": 3
+    }
+  },
+  "column_mapping": {
+    "Date_Time": "Timestamp -> extract hour-of-day (0-23) for load & queue baselines",
+    "Battery_Capacity_kWh": "Vehicle battery size B_k (kWh)",
+    "State_of_Charge_%": "Initial battery state of charge soc0_k (converted to 0-1)",
+    "Energy_Consumption_Rate_kWh/km": "Vehicle base energy consumption rate cons_k (kWh/km)",
+    "Charging_Rate_kW": "Vehicle max charging power P_k (kW) & station max rate P_station",
+    "Station_Capacity_EV": "Number of charging plugs per station plugs_s",
+    "Charging_Load_kW": "Background station load forecast Lhat(s, tau) & std sigma(s, tau)",
+    "Queue_Time_mins": "Baseline station queue waiting time forecast Qhat(s, tau)",
+    "Traffic_Data": "Traffic index -> adjusts driving speed & energy consumption factor",
+    "Temperature_C": "Ambient temperature -> adjusts HVAC energy consumption factor",
+    "Location": "Node name on the 31-location map",
+    "Type": "Node type ('Power Plant' nodes D, M, V, AB host charging stations)",
+    "Coordinates": "2D '(x, y)' map coordinates -> Euclidean * 1.25 road distance (km)"
+  }
+}
