@@ -303,9 +303,12 @@
   },
   "diagnostics": {
     "soc_below_15_pct": 22.57602586804219,
-    "corr_load_traffic": -0.0008797795600233751,
-    "corr_load_temp": -0.00027888499177108265,
-    "corr_queue_load": 0.010081916550025142,
+    "first_timestamp": "2017-01-01 00:00:00",
+    "last_timestamp": "2024-05-30 00:00:00",
+    "duplicate_timestamps": 0,
+    "corr_load_traffic": -0.0008797795600233738,
+    "corr_load_temp": -0.00027888499177107084,
+    "corr_queue_load": 0.010081916550025148,
     "location_type_counts": {
       "City": 12,
       "Port": 5,

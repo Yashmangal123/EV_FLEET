@@ -1,0 +1,7 @@
+PASS Python sources parsed: 20
+PASS Strict JSON artifacts: 44
+PASS Structured CSV artifacts: 14
+PASS Decoded, nonblank PNGs: 18
+PASS PowerPoint slides: 11
+PASS Original input and proposal checksums matched: 4
+PASS Valid Markdown local links: 114

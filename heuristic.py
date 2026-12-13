@@ -1,129 +1,103 @@
-"""
-Scalable Heuristic for the Hard Problem:
-Feasible Greedy Construction + Simulated Annealing / Local Search.
-"""
+"""HARD heuristic using greedy construction and simulated annealing."""
 import argparse
-import json
 import math
-import os
 import time
+
 import numpy as np
-from easy_lp import DEFAULT_WEIGHTS, build_options, evaluate_plan, load_data, make_scenario
+
+from easy_lp import TOL, add_weight_args, build_options, checked_weights, evaluate_plan, load_data, make_scenario, weights_from_args
+from hard_milp import HARD_KAPPA, HARD_QUEUE_SLOPE, HARD_Z
+from model_matrix import by_vehicle, grid_headroom
+from project_io import RESULTS, write_json
 
 
-def score_plan(sc, options, chosen, weights=None, z=1.64, queue_cong_slope=10.0):
-    if weights is None:
-        weights = DEFAULT_WEIGHTS
-    ev_res = evaluate_plan(sc, options, chosen, weights=weights, z=z)
-    if not ev_res["valid"]:
-        return float("inf"), ev_res
-
-    S, H_slots = sc["S"], sc["H"]
-    plug_use = np.zeros((S, H_slots), dtype=int)
-    for idx in chosen:
-        o = options[idx]
-        if o["kind"] == "station":
-            plug_use[o["station"], o["start"]:o["start"] + o["slots"]] += 1
-    q_extra = float(np.sum(np.maximum(plug_use - 1, 0) * queue_cong_slope))
-    total = ev_res["objective"] + weights["w_wait"] * q_extra
-    ev_res["objective_with_queue_cong"] = float(total)
-    ev_res["queue_cong_minutes"] = q_extra
-    return total, ev_res
-
-
-def solve_heuristic(sc, options, weights=None, z=1.64, queue_cong_slope=10.0, iters=1500, seed=0):
-    if weights is None:
-        weights = DEFAULT_WEIGHTS
-    rng = np.random.default_rng(seed)
-    K, S, H_slots = sc["K"], sc["S"], sc["H"]
+def solve_heuristic(sc, options, weights=None, z=HARD_Z, queue_cong_slope=HARD_QUEUE_SLOPE,
+                    iters=1500, seed=0):
+    weights = checked_weights(weights)
+    if iters < 0:
+        raise ValueError("Annealing iteration count must be nonnegative")
     t0 = time.perf_counter()
+    headroom = grid_headroom(sc, z)
+    if np.any(headroom < -TOL):
+        return dict(status="Background grid infeasible", objective=None, runtime_sec=time.perf_counter() - t0,
+                    chosen_indices=None, eval=None, background_overloads=int(np.sum(headroom < -TOL)))
+    k = sc["K"]
+    grouped = by_vehicle(k, options)
+    rng = np.random.default_rng(seed)
+    loads = np.zeros_like(headroom)
+    plugs = np.zeros_like(headroom)
 
-    veh_opts = [[] for _ in range(K)]
-    for i, o in enumerate(options):
-        veh_opts[o["vehicle"]].append(i)
+    def span(o):
+        return o["station"], slice(o["start"], o["start"] + o["slots"])
 
-    used_load = np.zeros((S, H_slots))
-    used_plugs = np.zeros((S, H_slots), dtype=int)
-    headroom = np.maximum(sc["G"][:, None] - sc["Lhat"] - z * sc["Sigma"], 0.0)
-
-    chosen = [None] * K
-    order = sorted(sc["vehicles"], key=lambda v: v["dep"])
-    for v in order:
-        k = v["id"]
-        best_i, best_c = None, float("inf")
-        for i in veh_opts[k]:
+    chosen = [0] * k
+    for v in sorted(sc["vehicles"], key=lambda vehicle: vehicle["dep"]):
+        best_idx, best_score = None, math.inf
+        for i in grouped[v["id"]]:
             o = options[i]
+            cost = o["cost"]
             if o["kind"] == "station":
-                s, t, sl = o["station"], o["start"], o["slots"]
-                if np.any(used_load[s, t:t + sl] + o["power"] > headroom[s, t:t + sl] + 1e-6):
+                block = span(o)
+                proposed = loads[block] + o["profile"]
+                if np.any(proposed > headroom[block] + TOL) or np.any(plugs[block] >= sc["plugs"][o["station"]]):
                     continue
-                if np.any(used_plugs[s, t:t + sl] + 1 > sc["plugs"][s]):
-                    continue
-                cong_pen = weights["w_wait"] * queue_cong_slope * float(np.sum(used_plugs[s, t:t + sl] >= 1))
-                c = o["cost"] + cong_pen
-            else:
-                c = o["cost"]
-            if c < best_c:
-                best_c = c
-                best_i = i
-        chosen[k] = best_i
-        o_sel = options[best_i]
-        if o_sel["kind"] == "station":
-            used_load[o_sel["station"], o_sel["start"]:o_sel["start"] + o_sel["slots"]] += o_sel["power"]
-            used_plugs[o_sel["station"], o_sel["start"]:o_sel["start"] + o_sel["slots"]] += 1
+                cost += weights["w_wait"] * queue_cong_slope * np.count_nonzero(plugs[block])
+                present_peak = np.max(sc["Lhat"][block[0]] + loads[block[0]])
+                peak_increase = max(0, np.max(sc["Lhat"][block] + proposed) - present_peak)
+                cost += weights["w_peak"] * peak_increase
+            if cost < best_score:
+                best_idx, best_score = i, cost
+        chosen[v["id"]] = best_idx
+        o = options[best_idx]
+        if o["kind"] == "station":
+            loads[span(o)] += o["profile"]
+            plugs[span(o)] += 1
 
-    cur_obj, cur_eval = score_plan(sc, options, chosen, weights, z, queue_cong_slope)
-    best_chosen = list(chosen)
-    best_obj, best_eval = cur_obj, cur_eval
+    def evaluate(plan, details=False):
+        return evaluate_plan(sc, options, plan, weights, z, check_plugs=True,
+                             queue_cong_slope=queue_cong_slope, details=details)
 
-    temp = 100.0
-    for _ in range(iters):
-        k = int(rng.integers(0, K))
-        if len(veh_opts[k]) <= 1:
+    current = best = evaluate(chosen)["objective"]
+    best_plan = chosen.copy()
+    movable = [i for i, group in enumerate(grouped) if len(group) > 1]
+    for step in range(iters if movable else 0):
+        v = int(rng.choice(movable))
+        candidate = int(rng.choice(grouped[v]))
+        if candidate == chosen[v]:
             continue
-        cand_i = int(rng.choice(veh_opts[k]))
-        if cand_i == chosen[k]:
-            continue
-        old_i = chosen[k]
-        chosen[k] = cand_i
-        cand_obj, cand_eval = score_plan(sc, options, chosen, weights, z, queue_cong_slope)
-        delta = cand_obj - cur_obj
-        if delta < 0 or (math.isfinite(cand_obj) and rng.random() < math.exp(-delta / max(temp, 1e-3))):
-            cur_obj, cur_eval = cand_obj, cand_eval
-            if cur_obj < best_obj:
-                best_obj = cur_obj
-                best_chosen = list(chosen)
-                best_eval = cur_eval
+        previous, chosen[v] = chosen[v], candidate
+        evaluation = evaluate(chosen)
+        delta = evaluation["objective"] - current
+        temperature = max(100.0 * 0.997 ** step, 1e-3)
+        if evaluation["valid"] and (delta <= 0 or rng.random() < math.exp(-delta / temperature)):
+            current = evaluation["objective"]
+            if current < best:
+                best, best_plan = current, chosen.copy()
         else:
-            chosen[k] = old_i
-        temp *= 0.997
-
-    runtime = time.perf_counter() - t0
-    return {
-        "status": "Heuristic_SA",
-        "objective": float(best_obj),
-        "runtime_sec": float(runtime),
-        "chosen_indices": best_chosen,
-        "eval": best_eval,
-    }
+            chosen[v] = previous
+    evaluated = evaluate(best_plan, details=True)
+    return dict(status="Heuristic SA", objective=best, runtime_sec=time.perf_counter() - t0,
+                chosen_indices=best_plan, eval=evaluated, initial_feasible=True, iterations=iters)
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--K", type=int, default=100)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--iters", type=int, default=1500)
+    add_weight_args(parser)
     args = parser.parse_args()
-
-    os.makedirs("results", exist_ok=True)
-    ev, loc, xy, stations, load_hr, std_hr, queue_hr = load_data()
-    sc = make_scenario(ev, loc, xy, stations, load_hr, std_hr, queue_hr, K=args.K, seed=args.seed)
-    opts = build_options(sc, weights=DEFAULT_WEIGHTS, kappa=0.10, use_taper=True)
-    res = solve_heuristic(sc, opts, weights=DEFAULT_WEIGHTS, z=1.64, queue_cong_slope=10.0, seed=args.seed)
-
-    print(f"Heuristic (K={args.K}): obj={res['objective']:.2f}, time={res['runtime_sec']:.3f}s, "
-          f"valid={res['eval']['valid']}")
-    with open("results/heuristic_results.json", "w") as f:
-        json.dump(res, f, indent=2)
+    weights = weights_from_args(args)
+    sc = make_scenario(*load_data(), K=args.K, seed=args.seed)
+    options = build_options(sc, weights, kappa=HARD_KAPPA, use_taper=True)
+    res = solve_heuristic(sc, options, weights, iters=args.iters, seed=args.seed)
+    print(f"Heuristic K={args.K} seed={args.seed} | {res['status']} | objective={res['objective']} "
+          f"| {res['runtime_sec']:.3f}s")
+    if res["eval"]:
+        e = res["eval"]
+        print(f"  served={e['served']} unserved={e['unserved']} grid={e['grid_overloads']} "
+              f"plugs={e['plug_overloads']} valid={e['valid']}")
+    write_json(RESULTS / "heuristic_results.json", res)
     print("Saved results/heuristic_results.json")
 
 

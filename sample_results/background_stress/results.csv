@@ -1,0 +1,8 @@
+K,seed,grid,tariff,w_time,w_wait,w_energy,w_peak,method,status,objective,runtime_sec,bound,mip_gap,raw_solver_objective,incumbent_gap,served,unserved,grid_overloads,plug_overloads,verified
+100,0,0.55,1.0,1.0,2.0,1.0,0.2,easy_lp,Optimal,75096.0859126502,0.15330067399918335,,,,,89.49337870928011,10.506621290719897,0,0,True
+100,0,0.55,1.0,1.0,2.0,1.0,0.2,nearest,Rule,25557.36974033415,0.004394793999381363,,,,,100,0,89,3,False
+100,0,0.55,1.0,1.0,2.0,1.0,0.2,greedy,Rule,115464.34840478023,0.07698092200007522,,,,,80,20,0,0,True
+100,0,0.55,1.0,1.0,2.0,1.0,0.2,rounded,Rule,73540.79949376367,4.368001100374386e-06,,,,,90,10,90,0,False
+100,0,0.55,1.0,1.0,2.0,1.0,0.2,hard_relaxation,Infeasible,,0.10872674900019774,,,,,,,,,
+100,0,0.55,1.0,1.0,2.0,1.0,0.2,hard_milp,Infeasible,,0.1078592160010885,,,,,,,,,
+100,0,0.55,1.0,1.0,2.0,1.0,0.2,heuristic,Background grid infeasible,,7.407200246234424e-05,,,,,,,,,

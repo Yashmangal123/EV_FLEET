@@ -1,7 +1,11 @@
-"""Build the final 13-slide presentation EV_Fleet_Optimization_Final.pptx from results & figures."""
-import json
+"""Regenerate the final presentation from the validated experiment artifacts."""
+from project_io import FIGURES, ROOT, read_result
 from pptx import Presentation
 from pptx.util import Inches, Pt
+
+
+def number(value, decimals=2):
+    return "Unavailable" if value is None else f"{value:,.{decimals}f}"
 
 
 def add_title_slide(prs, title, subtitle):
@@ -18,78 +22,80 @@ def add_bullet_slide(prs, title, bullets, image_path=None):
     for idx, b in enumerate(bullets):
         p = tf.paragraphs[0] if idx == 0 else tf.add_paragraph()
         p.text = b
-        p.font.size = Pt(16)
+        p.font.size = Pt(18)
     if image_path:
-        slide.placeholders[1].width = Inches(4.6)
-        slide.shapes.add_picture(image_path, Inches(5.0), Inches(1.5), width=Inches(4.7))
+        slide.placeholders[1].width = Inches(4.1)
+        slide.shapes.add_picture(str(FIGURES / image_path), Inches(4.65), Inches(1.6), width=Inches(5.1))
 
 
 def main():
-    with open("results/easy_results.json") as f:
-        easy = json.load(f)
-    with open("results/hard_results.json") as f:
-        hard = json.load(f)
-    with open("results/experiments_results.json") as f:
-        exp = json.load(f)
-
+    exp = read_result("experiments_results.json")
+    data = read_result("data_audit.json")
+    forecast = read_result("forecast_results.json")
+    c = exp["comparison"]
+    methods = c["methods"]
+    lp, hard, sa = (methods[key] for key in ("easy_lp", "hard_milp", "heuristic"))
+    k, seed = c["params"]["K"], c["params"]["seed"]
+    price = c["price_of_realism"]
+    gap = hard["mip_gap"]
+    hard_status = "Proven optimum" if hard["optimal"] else hard["status"]
+    price_line = (f"Price of Realism {price['incumbent_pct']:.2f}%." if price["exact"] else
+                  f"Price of Realism interval {number(price['lower_pct'])}% to {number(price['upper_pct'])}%."
+                  if price["lower_pct"] is not None and price["upper_pct"] is not None else
+                  "Price of Realism unavailable for this solve.")
     prs = Presentation()
-    add_title_slide(
-        prs,
-        "Multi-Objective EV Fleet Charging & Routing Optimization",
-        "Complete Optimization Pipeline: Easy LP vs Hard MILP & Price of Realism",
-    )
-    add_bullet_slide(prs, "1. Real-World Motivation & Impact", [
-        "EV fleets face competing pressures: range limits, station queues, and grid ceilings.",
-        "Uncoordinated nearest-station routing overloads the grid.",
-        f"Nearest-station baseline: {easy['nearest_eval']['grid_overloads']} grid overloads vs 0 for Optimal.",
-        "Impact: prevents transformer outages, cuts electricity bills, reduces driver idle time.",
-    ])
-    add_bullet_slide(prs, "2. Dataset Audit & Geography", [
-        "ev_charging_dataset.csv: 64,945 hourly rows, 28 columns (vehicle, traffic, grid).",
-        "location_dataset.csv: 31 nodes on 100x100 map; 4 Power Plants host stations.",
-        "Key finding: 22.6% of rows start below 15% SOC; load-traffic correlation ~0.0.",
-        "Used CSV as empirical distribution & hourly profiles; road factor 1.25x assumed.",
-    ], "figures/network_map.png")
-    add_bullet_slide(prs, "3. Forecasting Load & Queue Time", [
-        "Tested Hour-of-Day Average, Ridge Regression, and Gradient Boosting.",
-        "All three achieved nearly identical MAE (~8 kW) due to synthetic flat signal.",
-        "Honest takeaway: Hour-of-day average is used; spread (~10 kW) motivates robust margins.",
-    ], "figures/forecast_comparison.png")
-    add_bullet_slide(prs, "4. Easy Problem: Options-Based Linear Program", [
-        "Pre-compute valid options per vehicle (direct, station+slot+power, fail).",
-        "Decision variables: x_o in [0, 1] (fractional allowed), peak_s >= 0.",
-        "Objective: minimize w_time*Time + w_wait*Wait + w_energy*Bill + w_peak*Peak.",
-        f"Solved with SciPy HiGHS in {easy['lp']['runtime_sec']:.3f}s; Obj = {easy['lp']['objective']:.1f}.",
-    ])
-    add_bullet_slide(prs, "5. Hard Problem: MILP with Real-World Complexity", [
-        "Adds 6 realistic layers: Binary x_o in {0,1}, Integer plug limit C2,",
-        "Piecewise-linear charging taper above 65% SOC, Utilization-dependent queue delay,",
-        "10% energy margin (kappa=0.10), and 95% robust grid margin (z=1.64*sigma).",
-        f"Solved with PuLP CBC: Obj = {hard['full']['solver_objective']:.1f} in {hard['full']['runtime_sec']:.2f}s.",
-    ])
-    add_bullet_slide(prs, "6. Verification & Baselines", [
-        "Independent verify.py checks: Solver Optimal, C1=1, SOC>=15%, Grid & Plugs=0 overloads.",
-        f"Easy LP: {easy['lp']['objective']:.1f} | Greedy: {easy['greedy_eval']['objective']:.1f} | Rounded LP: {easy['rounded_eval']['grid_overloads']} overloads.",
-        "Proves simple LP rounding is invalid; true MILP or valid heuristic is required.",
-    ], "figures/station_load_vs_grid.png")
-    add_bullet_slide(prs, "7. Easy vs Hard & Price of Realism", [
-        f"Easy LP = {easy['lp']['objective']:.1f} vs Hard MILP = {hard['full']['solver_objective']:.1f}.",
-        f"Price of Realism = +{exp['ablation_ladder'][-1]['por_pct']:.1f}%.",
-        "Ablation ladder shows which realism feature drives the cost increase.",
-    ], "figures/price_of_realism.png")
-    add_bullet_slide(prs, "8. Decision Shift & Pareto Trade-Offs", [
-        "10% energy margin pushes borderline direct trips to charge at stations.",
-        "Pareto sweep (w_wait vs w_energy) quantifies waiting vs electricity bill trade-off.",
-    ], "figures/pareto_curve.png")
-    add_bullet_slide(prs, "9. Scalability: MILP vs Heuristic", [
-        "LP stays <0.3s up to K=150; MILP grows with K; Simulated Annealing stays fast.",
-        "Provides exact small instance (K=20) and scalable heuristic for large fleets.",
-    ], "figures/runtime_vs_k.png")
-    add_bullet_slide(prs, "10. Limitations & Future Work", [
-        "Limitations: synthetic flat data, assumed tariff/grid share, single-pass horizon.",
-        "Future work: rolling-horizon re-optimization, Monte Carlo stress testing, real tariffs.",
-    ])
-    prs.save("EV_Fleet_Optimization_Final.pptx")
+    add_title_slide(prs, "Multi-Objective EV Fleet Charging & Routing Optimization",
+                    "Tanush Shah · Yash Mangal · Aayushi Agarwal · Devansh Dhoka\nOptimization course project")
+    pages = [
+        ("1. Motivation", ["A fleet shares finite charging power and plugs.",
+                           "Each vehicle can drive directly, charge at one station, or remain unserved.",
+                           "We jointly choose station, start slot and charge rate."], None),
+        ("2. Data and network", [
+            f"{data['ev_audit']['rows']:,} EV records and {data['ev_audit']['cols']} fields.",
+            f"{data['loc_audit']['rows']} map nodes with four charging stations.",
+            f"{data['diagnostics']['soc_below_15_pct']:.1f}% of source records start below the 15% SOC floor.",
+            "Road distances use 1.25× straight-line distance. Tariffs and grid capacities are modeled."], "network_map.png"),
+        ("3. Forecasting", [
+            "Train on the earliest 80% and score on the latest 20%. Calendar predictors are known ahead of time.",
+            "Load MAE (kW), in order for hourly average, Ridge and gradient boosting: "
+            + " / ".join(f"{m['mae']:.3f}" for m in forecast["Charging_Load_kW"].values()),
+            "The simulator uses full-history hourly averages as descriptive profiles."], "forecast_comparison.png"),
+        ("4. EASY linear program", [
+            "One unit of assignment per vehicle, with fractional option weights.",
+            "Per-slot nominal grid limits and a peak variable for each station.",
+            "Objective combines minutes, electricity bill, peak and a penalty for unserved vehicles.",
+            f"K={k}, seed={seed}. Objective {number(lp['objective'])}. Status {lp['status']}."], None),
+        ("5. HARD mixed-integer program", [
+            "Binary choices, plug capacity, two-rate taper above 65% SOC, and an occupancy penalty.",
+            "Add 10% driving energy and a 1.64 SD background load margin.",
+            f"SciPy HiGHS MILP status: {hard_status}.",
+            f"Verified incumbent {number(hard['objective'])}; solver bound {number(hard['dual_bound'])}.",
+            f"Native solver gap: {gap:.2%}." if gap is not None else "Native solver gap unavailable."], None),
+        ("6. Baselines and verification", [
+            f"Nearest and largest-share rounding generate {methods['nearest']['eval']['grid_overloads']} and "
+            f"{methods['rounded']['eval']['grid_overloads']} nominal grid violations.",
+            f"HARD MILP verification: {'passed' if hard['verification']['passed'] else 'unavailable or failed'}. "
+            f"Annealing verification: {'passed' if sa['verification']['passed'] else 'unavailable or failed'}.",
+            "Checks reconstruct SOC, charge energy, capacity and cost from the decisions."], "station_load_vs_grid.png"),
+        ("7. Price of Realism", [
+            f"K={k}, seed={seed}. {price_line}",
+            f"Full HARD status: {hard_status}.",
+            "Taper and energy margins change option coefficients. The HARD relaxation bounds the HARD integer problem."],
+         "price_of_realism.png"),
+        ("8. Weight sweep", ["Six weighted LP solutions on the same fleet.",
+                             "Dominance checks include time, waiting, bill, peak and unserved share.",
+                             "The chart projects the solutions onto waiting and bill."], "pareto_curve.png"),
+        ("9. Fleet-size scaling", ["Measured on 20, 50, 100 and 200 vehicles.",
+                                   "A limit annotation marks a MILP without an optimality proof.",
+                                   "Annealing returns the best feasible schedule visited."], "runtime_vs_k.png"),
+        ("10. Limitations and future work", [
+            "Scenario profiles, station parameters and trip lengths are modeled.",
+            "The grid limit applies to slot-average load.",
+            "Future work includes rolling-horizon scheduling, calibrated station telemetry and stress testing."], None),
+    ]
+    for title, bullets, image in pages:
+        add_bullet_slide(prs, title, bullets, image)
+    prs.save(ROOT / "EV_Fleet_Optimization_Final.pptx")
     print("Saved EV_Fleet_Optimization_Final.pptx")
 
 

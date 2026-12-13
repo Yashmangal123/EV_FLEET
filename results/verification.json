@@ -1,34 +1,7395 @@
 {
-  "easy_lp": {
-    "solver_optimal": true,
-    "C1_sum_to_1": true,
-    "C3_grid_limit": true,
-    "soc_above_15pct": true,
-    "objective_matches_solver": true
+  "K": 100,
+  "seed": 0,
+  "checks": {
+    "easy_lp_le_greedy": true,
+    "hard_relaxation_le_milp": true,
+    "hard_relaxation_le_heuristic": true,
+    "proven_milp_le_heuristic": null,
+    "hard_bounds_ordered": true
   },
-  "hard_milp": {
-    "checks": {
-      "all_vehicles_served_once": true,
-      "soc_above_15pct": true,
-      "grid_limit_satisfied": true,
-      "plug_limit_satisfied": true,
-      "objective_matches_solver": true
+  "failures": [],
+  "methods": {
+    "easy_lp": {
+      "available": true,
+      "passed": true,
+      "checks": {
+        "variable_bounds": true,
+        "one_assignment_per_vehicle": true,
+        "served_vehicle_physics": true,
+        "grid_satisfied": true,
+        "objective_matches": true,
+        "peak_epigraph_satisfied": true,
+        "peak_epigraph_tight": true
+      },
+      "objective": 26935.733404282953,
+      "objective_difference": 0.0,
+      "minimum_served_soc": 0.15051350666231225,
+      "grid_overloads": 0,
+      "plug_overloads": 6,
+      "unserved": 0.0,
+      "allocations": [
+        {
+          "option": 0,
+          "vehicle": 0,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 110,
+          "vehicle": 1,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 247,
+          "vehicle": 2,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 9,
+          "slots": 4
+        },
+        {
+          "option": 302,
+          "vehicle": 3,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 38,
+          "slots": 3
+        },
+        {
+          "option": 357,
+          "vehicle": 4,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 13,
+          "slots": 6
+        },
+        {
+          "option": 385,
+          "vehicle": 5,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 441,
+          "vehicle": 6,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 551,
+          "vehicle": 7,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 607,
+          "vehicle": 8,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 13,
+          "slots": 3
+        },
+        {
+          "option": 635,
+          "vehicle": 9,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 664,
+          "vehicle": 10,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 693,
+          "vehicle": 11,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 776,
+          "vehicle": 12,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 884,
+          "vehicle": 13,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 994,
+          "vehicle": 14,
+          "share": 0.6923284822179154,
+          "kind": "station",
+          "station": 0,
+          "start": 26,
+          "slots": 4
+        },
+        {
+          "option": 1021,
+          "vehicle": 14,
+          "share": 0.30767151778208457,
+          "kind": "station",
+          "station": 1,
+          "start": 24,
+          "slots": 3
+        },
+        {
+          "option": 1049,
+          "vehicle": 15,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1132,
+          "vehicle": 16,
+          "share": 0.5707540868088863,
+          "kind": "station",
+          "station": 3,
+          "start": 33,
+          "slots": 4
+        },
+        {
+          "option": 1141,
+          "vehicle": 16,
+          "share": 0.4292459131911137,
+          "kind": "station",
+          "station": 3,
+          "start": 33,
+          "slots": 7
+        },
+        {
+          "option": 1160,
+          "vehicle": 17,
+          "share": 0.2931211100754368,
+          "kind": "station",
+          "station": 0,
+          "start": 17,
+          "slots": 4
+        },
+        {
+          "option": 1162,
+          "vehicle": 17,
+          "share": 0.05942398241287851,
+          "kind": "station",
+          "station": 0,
+          "start": 19,
+          "slots": 4
+        },
+        {
+          "option": 1187,
+          "vehicle": 17,
+          "share": 0.6474549075116847,
+          "kind": "station",
+          "station": 2,
+          "start": 19,
+          "slots": 5
+        },
+        {
+          "option": 1215,
+          "vehicle": 18,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 16,
+          "slots": 5
+        },
+        {
+          "option": 1243,
+          "vehicle": 19,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1353,
+          "vehicle": 20,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1382,
+          "vehicle": 21,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1492,
+          "vehicle": 22,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1602,
+          "vehicle": 23,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1713,
+          "vehicle": 24,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 16,
+          "slots": 3
+        },
+        {
+          "option": 1740,
+          "vehicle": 25,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1823,
+          "vehicle": 26,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1933,
+          "vehicle": 27,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2043,
+          "vehicle": 28,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2126,
+          "vehicle": 29,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2236,
+          "vehicle": 30,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2319,
+          "vehicle": 31,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2402,
+          "vehicle": 32,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2458,
+          "vehicle": 33,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2568,
+          "vehicle": 34,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2678,
+          "vehicle": 35,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2788,
+          "vehicle": 36,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2898,
+          "vehicle": 37,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 34,
+          "slots": 3
+        },
+        {
+          "option": 2926,
+          "vehicle": 38,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3036,
+          "vehicle": 39,
+          "share": 0.7003982748178441,
+          "kind": "station",
+          "station": 0,
+          "start": 8,
+          "slots": 3
+        },
+        {
+          "option": 3037,
+          "vehicle": 39,
+          "share": 0.2996017251821559,
+          "kind": "station",
+          "station": 0,
+          "start": 9,
+          "slots": 3
+        },
+        {
+          "option": 3064,
+          "vehicle": 40,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3174,
+          "vehicle": 41,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3284,
+          "vehicle": 42,
+          "share": 0.7601712953104783,
+          "kind": "station",
+          "station": 1,
+          "start": 17,
+          "slots": 4
+        },
+        {
+          "option": 3286,
+          "vehicle": 42,
+          "share": 0.23982870468952167,
+          "kind": "station",
+          "station": 1,
+          "start": 19,
+          "slots": 4
+        },
+        {
+          "option": 3312,
+          "vehicle": 43,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3422,
+          "vehicle": 44,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3505,
+          "vehicle": 45,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3588,
+          "vehicle": 46,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3696,
+          "vehicle": 47,
+          "share": 0.001124663643248303,
+          "kind": "station",
+          "station": 3,
+          "start": 44,
+          "slots": 4
+        },
+        {
+          "option": 3707,
+          "vehicle": 47,
+          "share": 0.9937261207565934,
+          "kind": "station",
+          "station": 3,
+          "start": 37,
+          "slots": 10
+        },
+        {
+          "option": 3714,
+          "vehicle": 47,
+          "share": 0.005149215600158307,
+          "kind": "station",
+          "station": 3,
+          "start": 44,
+          "slots": 10
+        },
+        {
+          "option": 3716,
+          "vehicle": 48,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3745,
+          "vehicle": 49,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3855,
+          "vehicle": 50,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3965,
+          "vehicle": 51,
+          "share": 0.8152597756264501,
+          "kind": "station",
+          "station": 0,
+          "start": 34,
+          "slots": 7
+        },
+        {
+          "option": 3993,
+          "vehicle": 51,
+          "share": 0.1834616365487735,
+          "kind": "station",
+          "station": 1,
+          "start": 31,
+          "slots": 6
+        },
+        {
+          "option": 3994,
+          "vehicle": 51,
+          "share": 0.0012785878247763267,
+          "kind": "station",
+          "station": 1,
+          "start": 32,
+          "slots": 6
+        },
+        {
+          "option": 4047,
+          "vehicle": 52,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4157,
+          "vehicle": 53,
+          "share": 0.7263985992791543,
+          "kind": "station",
+          "station": 3,
+          "start": 29,
+          "slots": 4
+        },
+        {
+          "option": 4159,
+          "vehicle": 53,
+          "share": 0.07474520027444419,
+          "kind": "station",
+          "station": 3,
+          "start": 31,
+          "slots": 4
+        },
+        {
+          "option": 4160,
+          "vehicle": 53,
+          "share": 0.0008600571063370427,
+          "kind": "station",
+          "station": 3,
+          "start": 32,
+          "slots": 4
+        },
+        {
+          "option": 4183,
+          "vehicle": 53,
+          "share": 0.19799614334006446,
+          "kind": "station",
+          "station": 3,
+          "start": 37,
+          "slots": 12
+        },
+        {
+          "option": 4185,
+          "vehicle": 54,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 24,
+          "slots": 2
+        },
+        {
+          "option": 4213,
+          "vehicle": 55,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4323,
+          "vehicle": 56,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4433,
+          "vehicle": 57,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4489,
+          "vehicle": 58,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4599,
+          "vehicle": 59,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4628,
+          "vehicle": 60,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 6,
+          "slots": 3
+        },
+        {
+          "option": 4656,
+          "vehicle": 61,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4685,
+          "vehicle": 62,
+          "share": 0.8278787226894432,
+          "kind": "station",
+          "station": 3,
+          "start": 23,
+          "slots": 4
+        },
+        {
+          "option": 4686,
+          "vehicle": 62,
+          "share": 0.00029988455631800804,
+          "kind": "station",
+          "station": 3,
+          "start": 24,
+          "slots": 4
+        },
+        {
+          "option": 4694,
+          "vehicle": 62,
+          "share": 0.17182139275423872,
+          "kind": "station",
+          "station": 3,
+          "start": 23,
+          "slots": 8
+        },
+        {
+          "option": 4713,
+          "vehicle": 63,
+          "share": 0.9336376059556892,
+          "kind": "station",
+          "station": 1,
+          "start": 13,
+          "slots": 4
+        },
+        {
+          "option": 4740,
+          "vehicle": 63,
+          "share": 0.06636239404431077,
+          "kind": "station",
+          "station": 3,
+          "start": 12,
+          "slots": 4
+        },
+        {
+          "option": 4768,
+          "vehicle": 64,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4851,
+          "vehicle": 65,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 34,
+          "slots": 5
+        },
+        {
+          "option": 4879,
+          "vehicle": 66,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4989,
+          "vehicle": 67,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5043,
+          "vehicle": 68,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5126,
+          "vehicle": 69,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5236,
+          "vehicle": 70,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5346,
+          "vehicle": 71,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5375,
+          "vehicle": 72,
+          "share": 0.7935409561617914,
+          "kind": "station",
+          "station": 1,
+          "start": 24,
+          "slots": 7
+        },
+        {
+          "option": 5378,
+          "vehicle": 72,
+          "share": 0.20645904383820857,
+          "kind": "station",
+          "station": 1,
+          "start": 27,
+          "slots": 7
+        },
+        {
+          "option": 5403,
+          "vehicle": 73,
+          "share": 0.19201376418577112,
+          "kind": "station",
+          "station": 0,
+          "start": 20,
+          "slots": 4
+        },
+        {
+          "option": 5404,
+          "vehicle": 73,
+          "share": 0.8079862358142289,
+          "kind": "station",
+          "station": 0,
+          "start": 21,
+          "slots": 4
+        },
+        {
+          "option": 5431,
+          "vehicle": 74,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5541,
+          "vehicle": 75,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5624,
+          "vehicle": 76,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5707,
+          "vehicle": 77,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5818,
+          "vehicle": 78,
+          "share": 0.009342814723223474,
+          "kind": "station",
+          "station": 0,
+          "start": 28,
+          "slots": 5
+        },
+        {
+          "option": 5819,
+          "vehicle": 78,
+          "share": 0.9906571852767765,
+          "kind": "station",
+          "station": 0,
+          "start": 29,
+          "slots": 5
+        },
+        {
+          "option": 5845,
+          "vehicle": 79,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 6,
+          "slots": 3
+        },
+        {
+          "option": 5900,
+          "vehicle": 80,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5929,
+          "vehicle": 81,
+          "share": 0.2306649096081026,
+          "kind": "station",
+          "station": 1,
+          "start": 28,
+          "slots": 6
+        },
+        {
+          "option": 5931,
+          "vehicle": 81,
+          "share": 0.16506720227651608,
+          "kind": "station",
+          "station": 1,
+          "start": 30,
+          "slots": 6
+        },
+        {
+          "option": 5932,
+          "vehicle": 81,
+          "share": 0.6042678881153813,
+          "kind": "station",
+          "station": 1,
+          "start": 31,
+          "slots": 6
+        },
+        {
+          "option": 5957,
+          "vehicle": 82,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6040,
+          "vehicle": 83,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 9,
+          "slots": 7
+        },
+        {
+          "option": 6069,
+          "vehicle": 84,
+          "share": 0.08069603425888662,
+          "kind": "station",
+          "station": 3,
+          "start": 35,
+          "slots": 4
+        },
+        {
+          "option": 6071,
+          "vehicle": 84,
+          "share": 0.0951895668455542,
+          "kind": "station",
+          "station": 3,
+          "start": 37,
+          "slots": 4
+        },
+        {
+          "option": 6082,
+          "vehicle": 84,
+          "share": 0.16139206851777324,
+          "kind": "station",
+          "station": 3,
+          "start": 39,
+          "slots": 8
+        },
+        {
+          "option": 6083,
+          "vehicle": 84,
+          "share": 0.47234319668667757,
+          "kind": "station",
+          "station": 3,
+          "start": 40,
+          "slots": 8
+        },
+        {
+          "option": 6084,
+          "vehicle": 84,
+          "share": 0.1903791336911084,
+          "kind": "station",
+          "station": 3,
+          "start": 41,
+          "slots": 8
+        },
+        {
+          "option": 6096,
+          "vehicle": 85,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6206,
+          "vehicle": 86,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6289,
+          "vehicle": 87,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6399,
+          "vehicle": 88,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 37,
+          "slots": 4
+        },
+        {
+          "option": 6427,
+          "vehicle": 89,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6538,
+          "vehicle": 90,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 30,
+          "slots": 4
+        },
+        {
+          "option": 6592,
+          "vehicle": 91,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6675,
+          "vehicle": 92,
+          "share": 0.4745411428070656,
+          "kind": "station",
+          "station": 0,
+          "start": 20,
+          "slots": 4
+        },
+        {
+          "option": 6702,
+          "vehicle": 92,
+          "share": 0.5254588571929344,
+          "kind": "station",
+          "station": 1,
+          "start": 19,
+          "slots": 4
+        },
+        {
+          "option": 6730,
+          "vehicle": 93,
+          "share": 0.9244839910031141,
+          "kind": "station",
+          "station": 3,
+          "start": 16,
+          "slots": 3
+        },
+        {
+          "option": 6739,
+          "vehicle": 93,
+          "share": 0.07551600899688594,
+          "kind": "station",
+          "station": 3,
+          "start": 16,
+          "slots": 5
+        },
+        {
+          "option": 6758,
+          "vehicle": 94,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6841,
+          "vehicle": 95,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6951,
+          "vehicle": 96,
+          "share": 0.9087020380999171,
+          "kind": "station",
+          "station": 0,
+          "start": 25,
+          "slots": 4
+        },
+        {
+          "option": 6960,
+          "vehicle": 96,
+          "share": 0.09129796190008288,
+          "kind": "station",
+          "station": 0,
+          "start": 25,
+          "slots": 7
+        },
+        {
+          "option": 7006,
+          "vehicle": 97,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 7116,
+          "vehicle": 98,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 24,
+          "slots": 6
+        },
+        {
+          "option": 7144,
+          "vehicle": 99,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        }
+      ]
     },
-    "solver_obj": 53690.050284590136,
-    "recomputed_obj": 53690.050284590034,
-    "diff": 1.0186340659856796e-10
-  },
-  "heuristic": {
-    "checks": {
-      "all_vehicles_served_once": true,
-      "soc_above_15pct": true,
-      "grid_limit_satisfied": true,
-      "plug_limit_satisfied": true,
-      "objective_matches_solver": true
+    "nearest": {
+      "available": true,
+      "passed": false,
+      "checks": {
+        "variable_bounds": true,
+        "binary_integrality": true,
+        "one_assignment_per_vehicle": true,
+        "served_vehicle_physics": true,
+        "grid_satisfied": false,
+        "objective_matches": true
+      },
+      "objective": 25557.36974033415,
+      "objective_difference": 0.0,
+      "minimum_served_soc": 0.15364150985549135,
+      "grid_overloads": 37,
+      "plug_overloads": 3,
+      "unserved": 0.0,
+      "allocations": [
+        {
+          "option": 0,
+          "vehicle": 0,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 110,
+          "vehicle": 1,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 247,
+          "vehicle": 2,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 9,
+          "slots": 4
+        },
+        {
+          "option": 329,
+          "vehicle": 3,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 34,
+          "slots": 2
+        },
+        {
+          "option": 357,
+          "vehicle": 4,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 13,
+          "slots": 6
+        },
+        {
+          "option": 385,
+          "vehicle": 5,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 441,
+          "vehicle": 6,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 551,
+          "vehicle": 7,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 607,
+          "vehicle": 8,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 13,
+          "slots": 3
+        },
+        {
+          "option": 635,
+          "vehicle": 9,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 664,
+          "vehicle": 10,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 693,
+          "vehicle": 11,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 776,
+          "vehicle": 12,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 884,
+          "vehicle": 13,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1021,
+          "vehicle": 14,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 24,
+          "slots": 3
+        },
+        {
+          "option": 1049,
+          "vehicle": 15,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1132,
+          "vehicle": 16,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 33,
+          "slots": 4
+        },
+        {
+          "option": 1160,
+          "vehicle": 17,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 17,
+          "slots": 4
+        },
+        {
+          "option": 1215,
+          "vehicle": 18,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 16,
+          "slots": 5
+        },
+        {
+          "option": 1243,
+          "vehicle": 19,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1353,
+          "vehicle": 20,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1382,
+          "vehicle": 21,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1492,
+          "vehicle": 22,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1602,
+          "vehicle": 23,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1712,
+          "vehicle": 24,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 15,
+          "slots": 3
+        },
+        {
+          "option": 1740,
+          "vehicle": 25,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1823,
+          "vehicle": 26,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1933,
+          "vehicle": 27,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2043,
+          "vehicle": 28,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2126,
+          "vehicle": 29,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2236,
+          "vehicle": 30,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2319,
+          "vehicle": 31,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2402,
+          "vehicle": 32,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2458,
+          "vehicle": 33,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2568,
+          "vehicle": 34,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2678,
+          "vehicle": 35,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2788,
+          "vehicle": 36,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2898,
+          "vehicle": 37,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 34,
+          "slots": 3
+        },
+        {
+          "option": 2926,
+          "vehicle": 38,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3036,
+          "vehicle": 39,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 8,
+          "slots": 3
+        },
+        {
+          "option": 3064,
+          "vehicle": 40,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3174,
+          "vehicle": 41,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3284,
+          "vehicle": 42,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 17,
+          "slots": 4
+        },
+        {
+          "option": 3312,
+          "vehicle": 43,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3422,
+          "vehicle": 44,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3505,
+          "vehicle": 45,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3588,
+          "vehicle": 46,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3688,
+          "vehicle": 47,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 36,
+          "slots": 4
+        },
+        {
+          "option": 3716,
+          "vehicle": 48,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3745,
+          "vehicle": 49,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3855,
+          "vehicle": 50,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4019,
+          "vehicle": 51,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 30,
+          "slots": 6
+        },
+        {
+          "option": 4047,
+          "vehicle": 52,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4157,
+          "vehicle": 53,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 29,
+          "slots": 4
+        },
+        {
+          "option": 4185,
+          "vehicle": 54,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 24,
+          "slots": 2
+        },
+        {
+          "option": 4213,
+          "vehicle": 55,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4323,
+          "vehicle": 56,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4433,
+          "vehicle": 57,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4489,
+          "vehicle": 58,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4599,
+          "vehicle": 59,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4628,
+          "vehicle": 60,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 6,
+          "slots": 3
+        },
+        {
+          "option": 4656,
+          "vehicle": 61,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4685,
+          "vehicle": 62,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 23,
+          "slots": 4
+        },
+        {
+          "option": 4740,
+          "vehicle": 63,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 12,
+          "slots": 4
+        },
+        {
+          "option": 4768,
+          "vehicle": 64,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4851,
+          "vehicle": 65,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 34,
+          "slots": 5
+        },
+        {
+          "option": 4879,
+          "vehicle": 66,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4989,
+          "vehicle": 67,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5043,
+          "vehicle": 68,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5126,
+          "vehicle": 69,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5236,
+          "vehicle": 70,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5346,
+          "vehicle": 71,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5375,
+          "vehicle": 72,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 24,
+          "slots": 7
+        },
+        {
+          "option": 5403,
+          "vehicle": 73,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 20,
+          "slots": 4
+        },
+        {
+          "option": 5431,
+          "vehicle": 74,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5541,
+          "vehicle": 75,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5624,
+          "vehicle": 76,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5707,
+          "vehicle": 77,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5817,
+          "vehicle": 78,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 27,
+          "slots": 5
+        },
+        {
+          "option": 5845,
+          "vehicle": 79,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 6,
+          "slots": 3
+        },
+        {
+          "option": 5900,
+          "vehicle": 80,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5929,
+          "vehicle": 81,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 28,
+          "slots": 6
+        },
+        {
+          "option": 5957,
+          "vehicle": 82,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6040,
+          "vehicle": 83,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 9,
+          "slots": 7
+        },
+        {
+          "option": 6068,
+          "vehicle": 84,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 34,
+          "slots": 4
+        },
+        {
+          "option": 6096,
+          "vehicle": 85,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6206,
+          "vehicle": 86,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6289,
+          "vehicle": 87,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6399,
+          "vehicle": 88,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 37,
+          "slots": 4
+        },
+        {
+          "option": 6427,
+          "vehicle": 89,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6537,
+          "vehicle": 90,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 29,
+          "slots": 4
+        },
+        {
+          "option": 6592,
+          "vehicle": 91,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6702,
+          "vehicle": 92,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 19,
+          "slots": 4
+        },
+        {
+          "option": 6730,
+          "vehicle": 93,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 16,
+          "slots": 3
+        },
+        {
+          "option": 6758,
+          "vehicle": 94,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6841,
+          "vehicle": 95,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6951,
+          "vehicle": 96,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 25,
+          "slots": 4
+        },
+        {
+          "option": 7006,
+          "vehicle": 97,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 7116,
+          "vehicle": 98,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 24,
+          "slots": 6
+        },
+        {
+          "option": 7144,
+          "vehicle": 99,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        }
+      ]
     },
-    "solver_obj": 59146.63766872709,
-    "recomputed_obj": 59146.63766872709,
-    "diff": 0.0
-  },
-  "heuristic_vs_milp_gap_pct": 10.16312585891371
+    "greedy": {
+      "available": true,
+      "passed": true,
+      "checks": {
+        "variable_bounds": true,
+        "binary_integrality": true,
+        "one_assignment_per_vehicle": true,
+        "served_vehicle_physics": true,
+        "grid_satisfied": true,
+        "objective_matches": true
+      },
+      "objective": 37293.120701334876,
+      "objective_difference": 0.0,
+      "minimum_served_soc": 0.15051350666231225,
+      "grid_overloads": 0,
+      "plug_overloads": 0,
+      "unserved": 2.0,
+      "allocations": [
+        {
+          "option": 0,
+          "vehicle": 0,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 110,
+          "vehicle": 1,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 220,
+          "vehicle": 2,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 9,
+          "slots": 4
+        },
+        {
+          "option": 348,
+          "vehicle": 3,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 35,
+          "slots": 6
+        },
+        {
+          "option": 357,
+          "vehicle": 4,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 13,
+          "slots": 6
+        },
+        {
+          "option": 385,
+          "vehicle": 5,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 441,
+          "vehicle": 6,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 551,
+          "vehicle": 7,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 625,
+          "vehicle": 8,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 13,
+          "slots": 9
+        },
+        {
+          "option": 635,
+          "vehicle": 9,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 664,
+          "vehicle": 10,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 693,
+          "vehicle": 11,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 776,
+          "vehicle": 12,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 884,
+          "vehicle": 13,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1032,
+          "vehicle": 14,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 26,
+          "slots": 6
+        },
+        {
+          "option": 1049,
+          "vehicle": 15,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1159,
+          "vehicle": 16,
+          "share": 1.0,
+          "kind": "fail",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1169,
+          "vehicle": 17,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 17,
+          "slots": 7
+        },
+        {
+          "option": 1224,
+          "vehicle": 18,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 16,
+          "slots": 10
+        },
+        {
+          "option": 1243,
+          "vehicle": 19,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1353,
+          "vehicle": 20,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1382,
+          "vehicle": 21,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1492,
+          "vehicle": 22,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1602,
+          "vehicle": 23,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1732,
+          "vehicle": 24,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 17,
+          "slots": 8
+        },
+        {
+          "option": 1740,
+          "vehicle": 25,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1823,
+          "vehicle": 26,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1933,
+          "vehicle": 27,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2043,
+          "vehicle": 28,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2126,
+          "vehicle": 29,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2236,
+          "vehicle": 30,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2319,
+          "vehicle": 31,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2402,
+          "vehicle": 32,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2458,
+          "vehicle": 33,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2568,
+          "vehicle": 34,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2678,
+          "vehicle": 35,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2788,
+          "vehicle": 36,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2917,
+          "vehicle": 37,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 35,
+          "slots": 8
+        },
+        {
+          "option": 2926,
+          "vehicle": 38,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3045,
+          "vehicle": 39,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 8,
+          "slots": 6
+        },
+        {
+          "option": 3064,
+          "vehicle": 40,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3174,
+          "vehicle": 41,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3305,
+          "vehicle": 42,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 20,
+          "slots": 13
+        },
+        {
+          "option": 3312,
+          "vehicle": 43,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3422,
+          "vehicle": 44,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3505,
+          "vehicle": 45,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3588,
+          "vehicle": 46,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3714,
+          "vehicle": 47,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 44,
+          "slots": 10
+        },
+        {
+          "option": 3716,
+          "vehicle": 48,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3745,
+          "vehicle": 49,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3855,
+          "vehicle": 50,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3965,
+          "vehicle": 51,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 34,
+          "slots": 7
+        },
+        {
+          "option": 4047,
+          "vehicle": 52,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4172,
+          "vehicle": 53,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 35,
+          "slots": 8
+        },
+        {
+          "option": 4185,
+          "vehicle": 54,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 24,
+          "slots": 2
+        },
+        {
+          "option": 4213,
+          "vehicle": 55,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4323,
+          "vehicle": 56,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4433,
+          "vehicle": 57,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4489,
+          "vehicle": 58,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4599,
+          "vehicle": 59,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4628,
+          "vehicle": 60,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 6,
+          "slots": 3
+        },
+        {
+          "option": 4656,
+          "vehicle": 61,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4694,
+          "vehicle": 62,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 23,
+          "slots": 8
+        },
+        {
+          "option": 4722,
+          "vehicle": 63,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 13,
+          "slots": 7
+        },
+        {
+          "option": 4768,
+          "vehicle": 64,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4851,
+          "vehicle": 65,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 34,
+          "slots": 5
+        },
+        {
+          "option": 4879,
+          "vehicle": 66,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4989,
+          "vehicle": 67,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5043,
+          "vehicle": 68,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5126,
+          "vehicle": 69,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5236,
+          "vehicle": 70,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5346,
+          "vehicle": 71,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5386,
+          "vehicle": 72,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 26,
+          "slots": 14
+        },
+        {
+          "option": 5412,
+          "vehicle": 73,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 20,
+          "slots": 8
+        },
+        {
+          "option": 5431,
+          "vehicle": 74,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5541,
+          "vehicle": 75,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5624,
+          "vehicle": 76,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5707,
+          "vehicle": 77,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5818,
+          "vehicle": 78,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 28,
+          "slots": 5
+        },
+        {
+          "option": 5845,
+          "vehicle": 79,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 6,
+          "slots": 3
+        },
+        {
+          "option": 5900,
+          "vehicle": 80,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5934,
+          "vehicle": 81,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 33,
+          "slots": 6
+        },
+        {
+          "option": 5957,
+          "vehicle": 82,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6013,
+          "vehicle": 83,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 10,
+          "slots": 7
+        },
+        {
+          "option": 6095,
+          "vehicle": 84,
+          "share": 1.0,
+          "kind": "fail",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6096,
+          "vehicle": 85,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6206,
+          "vehicle": 86,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6289,
+          "vehicle": 87,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6408,
+          "vehicle": 88,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 37,
+          "slots": 8
+        },
+        {
+          "option": 6427,
+          "vehicle": 89,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6564,
+          "vehicle": 90,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 31,
+          "slots": 4
+        },
+        {
+          "option": 6592,
+          "vehicle": 91,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6711,
+          "vehicle": 92,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 19,
+          "slots": 7
+        },
+        {
+          "option": 6739,
+          "vehicle": 93,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 16,
+          "slots": 5
+        },
+        {
+          "option": 6758,
+          "vehicle": 94,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6841,
+          "vehicle": 95,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6960,
+          "vehicle": 96,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 25,
+          "slots": 7
+        },
+        {
+          "option": 7006,
+          "vehicle": 97,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 7125,
+          "vehicle": 98,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 24,
+          "slots": 11
+        },
+        {
+          "option": 7144,
+          "vehicle": 99,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        }
+      ]
+    },
+    "rounded": {
+      "available": true,
+      "passed": false,
+      "checks": {
+        "variable_bounds": true,
+        "binary_integrality": true,
+        "one_assignment_per_vehicle": true,
+        "served_vehicle_physics": true,
+        "grid_satisfied": false,
+        "objective_matches": true
+      },
+      "objective": 26922.60025592503,
+      "objective_difference": 0.0,
+      "minimum_served_soc": 0.15051350666231225,
+      "grid_overloads": 41,
+      "plug_overloads": 0,
+      "unserved": 0.0,
+      "allocations": [
+        {
+          "option": 0,
+          "vehicle": 0,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 110,
+          "vehicle": 1,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 247,
+          "vehicle": 2,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 9,
+          "slots": 4
+        },
+        {
+          "option": 302,
+          "vehicle": 3,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 38,
+          "slots": 3
+        },
+        {
+          "option": 357,
+          "vehicle": 4,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 13,
+          "slots": 6
+        },
+        {
+          "option": 385,
+          "vehicle": 5,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 441,
+          "vehicle": 6,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 551,
+          "vehicle": 7,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 607,
+          "vehicle": 8,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 13,
+          "slots": 3
+        },
+        {
+          "option": 635,
+          "vehicle": 9,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 664,
+          "vehicle": 10,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 693,
+          "vehicle": 11,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 776,
+          "vehicle": 12,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 884,
+          "vehicle": 13,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 994,
+          "vehicle": 14,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 26,
+          "slots": 4
+        },
+        {
+          "option": 1049,
+          "vehicle": 15,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1132,
+          "vehicle": 16,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 33,
+          "slots": 4
+        },
+        {
+          "option": 1187,
+          "vehicle": 17,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 19,
+          "slots": 5
+        },
+        {
+          "option": 1215,
+          "vehicle": 18,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 16,
+          "slots": 5
+        },
+        {
+          "option": 1243,
+          "vehicle": 19,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1353,
+          "vehicle": 20,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1382,
+          "vehicle": 21,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1492,
+          "vehicle": 22,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1602,
+          "vehicle": 23,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1713,
+          "vehicle": 24,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 16,
+          "slots": 3
+        },
+        {
+          "option": 1740,
+          "vehicle": 25,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1823,
+          "vehicle": 26,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1933,
+          "vehicle": 27,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2043,
+          "vehicle": 28,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2126,
+          "vehicle": 29,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2236,
+          "vehicle": 30,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2319,
+          "vehicle": 31,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2402,
+          "vehicle": 32,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2458,
+          "vehicle": 33,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2568,
+          "vehicle": 34,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2678,
+          "vehicle": 35,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2788,
+          "vehicle": 36,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2898,
+          "vehicle": 37,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 34,
+          "slots": 3
+        },
+        {
+          "option": 2926,
+          "vehicle": 38,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3036,
+          "vehicle": 39,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 8,
+          "slots": 3
+        },
+        {
+          "option": 3064,
+          "vehicle": 40,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3174,
+          "vehicle": 41,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3284,
+          "vehicle": 42,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 17,
+          "slots": 4
+        },
+        {
+          "option": 3312,
+          "vehicle": 43,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3422,
+          "vehicle": 44,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3505,
+          "vehicle": 45,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3588,
+          "vehicle": 46,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3707,
+          "vehicle": 47,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 37,
+          "slots": 10
+        },
+        {
+          "option": 3716,
+          "vehicle": 48,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3745,
+          "vehicle": 49,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3855,
+          "vehicle": 50,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3965,
+          "vehicle": 51,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 34,
+          "slots": 7
+        },
+        {
+          "option": 4047,
+          "vehicle": 52,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4157,
+          "vehicle": 53,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 29,
+          "slots": 4
+        },
+        {
+          "option": 4185,
+          "vehicle": 54,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 24,
+          "slots": 2
+        },
+        {
+          "option": 4213,
+          "vehicle": 55,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4323,
+          "vehicle": 56,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4433,
+          "vehicle": 57,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4489,
+          "vehicle": 58,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4599,
+          "vehicle": 59,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4628,
+          "vehicle": 60,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 6,
+          "slots": 3
+        },
+        {
+          "option": 4656,
+          "vehicle": 61,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4685,
+          "vehicle": 62,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 23,
+          "slots": 4
+        },
+        {
+          "option": 4713,
+          "vehicle": 63,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 13,
+          "slots": 4
+        },
+        {
+          "option": 4768,
+          "vehicle": 64,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4851,
+          "vehicle": 65,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 34,
+          "slots": 5
+        },
+        {
+          "option": 4879,
+          "vehicle": 66,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4989,
+          "vehicle": 67,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5043,
+          "vehicle": 68,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5126,
+          "vehicle": 69,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5236,
+          "vehicle": 70,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5346,
+          "vehicle": 71,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5375,
+          "vehicle": 72,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 24,
+          "slots": 7
+        },
+        {
+          "option": 5404,
+          "vehicle": 73,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 21,
+          "slots": 4
+        },
+        {
+          "option": 5431,
+          "vehicle": 74,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5541,
+          "vehicle": 75,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5624,
+          "vehicle": 76,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5707,
+          "vehicle": 77,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5819,
+          "vehicle": 78,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 29,
+          "slots": 5
+        },
+        {
+          "option": 5845,
+          "vehicle": 79,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 6,
+          "slots": 3
+        },
+        {
+          "option": 5900,
+          "vehicle": 80,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5932,
+          "vehicle": 81,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 31,
+          "slots": 6
+        },
+        {
+          "option": 5957,
+          "vehicle": 82,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6040,
+          "vehicle": 83,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 9,
+          "slots": 7
+        },
+        {
+          "option": 6083,
+          "vehicle": 84,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 40,
+          "slots": 8
+        },
+        {
+          "option": 6096,
+          "vehicle": 85,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6206,
+          "vehicle": 86,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6289,
+          "vehicle": 87,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6399,
+          "vehicle": 88,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 37,
+          "slots": 4
+        },
+        {
+          "option": 6427,
+          "vehicle": 89,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6538,
+          "vehicle": 90,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 30,
+          "slots": 4
+        },
+        {
+          "option": 6592,
+          "vehicle": 91,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6702,
+          "vehicle": 92,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 19,
+          "slots": 4
+        },
+        {
+          "option": 6730,
+          "vehicle": 93,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 16,
+          "slots": 3
+        },
+        {
+          "option": 6758,
+          "vehicle": 94,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6841,
+          "vehicle": 95,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6951,
+          "vehicle": 96,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 25,
+          "slots": 4
+        },
+        {
+          "option": 7006,
+          "vehicle": 97,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 7116,
+          "vehicle": 98,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 24,
+          "slots": 6
+        },
+        {
+          "option": 7144,
+          "vehicle": 99,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        }
+      ]
+    },
+    "hard_relaxation": {
+      "available": true,
+      "passed": true,
+      "checks": {
+        "variable_bounds": true,
+        "one_assignment_per_vehicle": true,
+        "served_vehicle_physics": true,
+        "grid_satisfied": true,
+        "objective_matches": true,
+        "plug_capacity_satisfied": true,
+        "peak_epigraph_satisfied": true,
+        "peak_epigraph_tight": true
+      },
+      "objective": 42959.86971778151,
+      "objective_difference": 2.1827872842550278e-11,
+      "minimum_served_soc": 0.15042304886037375,
+      "grid_overloads": 0,
+      "plug_overloads": 0,
+      "unserved": 2.5040660774674413,
+      "allocations": [
+        {
+          "option": 0,
+          "vehicle": 0,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 110,
+          "vehicle": 1,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 220,
+          "vehicle": 2,
+          "share": 0.3546565255456436,
+          "kind": "station",
+          "station": 0,
+          "start": 9,
+          "slots": 4
+        },
+        {
+          "option": 247,
+          "vehicle": 2,
+          "share": 0.5230028144235335,
+          "kind": "station",
+          "station": 1,
+          "start": 9,
+          "slots": 4
+        },
+        {
+          "option": 248,
+          "vehicle": 2,
+          "share": 0.12234066003082295,
+          "kind": "station",
+          "station": 1,
+          "start": 10,
+          "slots": 4
+        },
+        {
+          "option": 276,
+          "vehicle": 3,
+          "share": 0.2465506345517161,
+          "kind": "station",
+          "station": 1,
+          "start": 39,
+          "slots": 3
+        },
+        {
+          "option": 277,
+          "vehicle": 3,
+          "share": 0.23096557218628636,
+          "kind": "station",
+          "station": 1,
+          "start": 40,
+          "slots": 3
+        },
+        {
+          "option": 278,
+          "vehicle": 3,
+          "share": 0.2899511375597372,
+          "kind": "station",
+          "station": 1,
+          "start": 41,
+          "slots": 3
+        },
+        {
+          "option": 279,
+          "vehicle": 3,
+          "share": 0.11998710475043808,
+          "kind": "station",
+          "station": 1,
+          "start": 42,
+          "slots": 3
+        },
+        {
+          "option": 280,
+          "vehicle": 3,
+          "share": 0.11254555095182225,
+          "kind": "station",
+          "station": 1,
+          "start": 43,
+          "slots": 3
+        },
+        {
+          "option": 330,
+          "vehicle": 4,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 13,
+          "slots": 7
+        },
+        {
+          "option": 358,
+          "vehicle": 5,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 414,
+          "vehicle": 6,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 524,
+          "vehicle": 7,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 580,
+          "vehicle": 8,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 13,
+          "slots": 4
+        },
+        {
+          "option": 608,
+          "vehicle": 9,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 637,
+          "vehicle": 10,
+          "share": 0.06292122961874254,
+          "kind": "station",
+          "station": 3,
+          "start": 13,
+          "slots": 6
+        },
+        {
+          "option": 638,
+          "vehicle": 10,
+          "share": 0.16843021968706176,
+          "kind": "station",
+          "station": 3,
+          "start": 14,
+          "slots": 6
+        },
+        {
+          "option": 643,
+          "vehicle": 10,
+          "share": 0.06093641362117554,
+          "kind": "station",
+          "station": 3,
+          "start": 19,
+          "slots": 6
+        },
+        {
+          "option": 644,
+          "vehicle": 10,
+          "share": 0.20865749456102595,
+          "kind": "station",
+          "station": 3,
+          "start": 20,
+          "slots": 6
+        },
+        {
+          "option": 645,
+          "vehicle": 10,
+          "share": 0.0809259009411624,
+          "kind": "station",
+          "station": 3,
+          "start": 21,
+          "slots": 6
+        },
+        {
+          "option": 664,
+          "vehicle": 10,
+          "share": 0.41812874157083196,
+          "kind": "fail",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 665,
+          "vehicle": 11,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 748,
+          "vehicle": 12,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 854,
+          "vehicle": 13,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 964,
+          "vehicle": 14,
+          "share": 0.09756636688738045,
+          "kind": "station",
+          "station": 0,
+          "start": 26,
+          "slots": 4
+        },
+        {
+          "option": 965,
+          "vehicle": 14,
+          "share": 0.3418534545576795,
+          "kind": "station",
+          "station": 0,
+          "start": 27,
+          "slots": 4
+        },
+        {
+          "option": 966,
+          "vehicle": 14,
+          "share": 0.3267234911470881,
+          "kind": "station",
+          "station": 0,
+          "start": 28,
+          "slots": 4
+        },
+        {
+          "option": 967,
+          "vehicle": 14,
+          "share": 0.09934315363841607,
+          "kind": "station",
+          "station": 0,
+          "start": 29,
+          "slots": 4
+        },
+        {
+          "option": 970,
+          "vehicle": 14,
+          "share": 0.13451353376943587,
+          "kind": "station",
+          "station": 0,
+          "start": 32,
+          "slots": 4
+        },
+        {
+          "option": 1019,
+          "vehicle": 15,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1075,
+          "vehicle": 16,
+          "share": 0.19096731908968945,
+          "kind": "station",
+          "station": 3,
+          "start": 33,
+          "slots": 4
+        },
+        {
+          "option": 1076,
+          "vehicle": 16,
+          "share": 0.11283632449954906,
+          "kind": "station",
+          "station": 3,
+          "start": 34,
+          "slots": 4
+        },
+        {
+          "option": 1078,
+          "vehicle": 16,
+          "share": 0.04089108806355246,
+          "kind": "station",
+          "station": 3,
+          "start": 36,
+          "slots": 4
+        },
+        {
+          "option": 1082,
+          "vehicle": 16,
+          "share": 0.18116572472262882,
+          "kind": "station",
+          "station": 3,
+          "start": 40,
+          "slots": 4
+        },
+        {
+          "option": 1086,
+          "vehicle": 16,
+          "share": 0.290033214325317,
+          "kind": "station",
+          "station": 3,
+          "start": 35,
+          "slots": 8
+        },
+        {
+          "option": 1102,
+          "vehicle": 16,
+          "share": 0.18410632929926318,
+          "kind": "fail",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1130,
+          "vehicle": 17,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 19,
+          "slots": 5
+        },
+        {
+          "option": 1158,
+          "vehicle": 18,
+          "share": 0.6591436413244914,
+          "kind": "station",
+          "station": 0,
+          "start": 16,
+          "slots": 6
+        },
+        {
+          "option": 1159,
+          "vehicle": 18,
+          "share": 0.34085635867550856,
+          "kind": "station",
+          "station": 0,
+          "start": 17,
+          "slots": 6
+        },
+        {
+          "option": 1186,
+          "vehicle": 19,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1296,
+          "vehicle": 20,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1325,
+          "vehicle": 21,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1435,
+          "vehicle": 22,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1545,
+          "vehicle": 23,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1655,
+          "vehicle": 24,
+          "share": 0.42780883113093465,
+          "kind": "station",
+          "station": 1,
+          "start": 15,
+          "slots": 3
+        },
+        {
+          "option": 1656,
+          "vehicle": 24,
+          "share": 0.4484041175131612,
+          "kind": "station",
+          "station": 1,
+          "start": 16,
+          "slots": 3
+        },
+        {
+          "option": 1657,
+          "vehicle": 24,
+          "share": 0.12378705135590407,
+          "kind": "station",
+          "station": 1,
+          "start": 17,
+          "slots": 3
+        },
+        {
+          "option": 1683,
+          "vehicle": 25,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1712,
+          "vehicle": 26,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1822,
+          "vehicle": 27,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1932,
+          "vehicle": 28,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2015,
+          "vehicle": 29,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2125,
+          "vehicle": 30,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2208,
+          "vehicle": 31,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2291,
+          "vehicle": 32,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2347,
+          "vehicle": 33,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2457,
+          "vehicle": 34,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2567,
+          "vehicle": 35,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2677,
+          "vehicle": 36,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2787,
+          "vehicle": 37,
+          "share": 0.3894178978443296,
+          "kind": "station",
+          "station": 1,
+          "start": 34,
+          "slots": 4
+        },
+        {
+          "option": 2788,
+          "vehicle": 37,
+          "share": 0.09394312750407444,
+          "kind": "station",
+          "station": 1,
+          "start": 35,
+          "slots": 4
+        },
+        {
+          "option": 2789,
+          "vehicle": 37,
+          "share": 0.2649690929528059,
+          "kind": "station",
+          "station": 1,
+          "start": 36,
+          "slots": 4
+        },
+        {
+          "option": 2795,
+          "vehicle": 37,
+          "share": 0.25166988169879,
+          "kind": "station",
+          "station": 1,
+          "start": 42,
+          "slots": 4
+        },
+        {
+          "option": 2815,
+          "vehicle": 38,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2925,
+          "vehicle": 39,
+          "share": 0.604633785094563,
+          "kind": "station",
+          "station": 0,
+          "start": 8,
+          "slots": 4
+        },
+        {
+          "option": 2926,
+          "vehicle": 39,
+          "share": 0.14323251621117217,
+          "kind": "station",
+          "station": 0,
+          "start": 9,
+          "slots": 4
+        },
+        {
+          "option": 2927,
+          "vehicle": 39,
+          "share": 0.20640042475696266,
+          "kind": "station",
+          "station": 0,
+          "start": 10,
+          "slots": 4
+        },
+        {
+          "option": 2928,
+          "vehicle": 39,
+          "share": 0.04573327393730217,
+          "kind": "station",
+          "station": 0,
+          "start": 11,
+          "slots": 4
+        },
+        {
+          "option": 2953,
+          "vehicle": 40,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3063,
+          "vehicle": 41,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3173,
+          "vehicle": 42,
+          "share": 1.0,
+          "kind": "fail",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3174,
+          "vehicle": 43,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3284,
+          "vehicle": 44,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3367,
+          "vehicle": 45,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3450,
+          "vehicle": 46,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3537,
+          "vehicle": 47,
+          "share": 0.09919704813336792,
+          "kind": "station",
+          "station": 3,
+          "start": 36,
+          "slots": 4
+        },
+        {
+          "option": 3538,
+          "vehicle": 47,
+          "share": 0.14378191507814966,
+          "kind": "station",
+          "station": 3,
+          "start": 37,
+          "slots": 4
+        },
+        {
+          "option": 3539,
+          "vehicle": 47,
+          "share": 0.08341986813257395,
+          "kind": "station",
+          "station": 3,
+          "start": 38,
+          "slots": 4
+        },
+        {
+          "option": 3546,
+          "vehicle": 47,
+          "share": 0.0020742550848905725,
+          "kind": "station",
+          "station": 3,
+          "start": 36,
+          "slots": 8
+        },
+        {
+          "option": 3562,
+          "vehicle": 47,
+          "share": 0.23225230141937778,
+          "kind": "station",
+          "station": 3,
+          "start": 43,
+          "slots": 12
+        },
+        {
+          "option": 3563,
+          "vehicle": 47,
+          "share": 0.4392746121516402,
+          "kind": "station",
+          "station": 3,
+          "start": 44,
+          "slots": 12
+        },
+        {
+          "option": 3565,
+          "vehicle": 48,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3594,
+          "vehicle": 49,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3704,
+          "vehicle": 50,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3821,
+          "vehicle": 51,
+          "share": 0.5482001806987125,
+          "kind": "station",
+          "station": 1,
+          "start": 37,
+          "slots": 7
+        },
+        {
+          "option": 3822,
+          "vehicle": 51,
+          "share": 0.45179981930128754,
+          "kind": "station",
+          "station": 1,
+          "start": 38,
+          "slots": 7
+        },
+        {
+          "option": 3869,
+          "vehicle": 52,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3979,
+          "vehicle": 53,
+          "share": 0.0923395932760107,
+          "kind": "station",
+          "station": 3,
+          "start": 29,
+          "slots": 5
+        },
+        {
+          "option": 3980,
+          "vehicle": 53,
+          "share": 0.16351151218716664,
+          "kind": "station",
+          "station": 3,
+          "start": 30,
+          "slots": 5
+        },
+        {
+          "option": 3981,
+          "vehicle": 53,
+          "share": 0.09154511016244589,
+          "kind": "station",
+          "station": 3,
+          "start": 31,
+          "slots": 5
+        },
+        {
+          "option": 3982,
+          "vehicle": 53,
+          "share": 0.08299626403510234,
+          "kind": "station",
+          "station": 3,
+          "start": 32,
+          "slots": 5
+        },
+        {
+          "option": 4006,
+          "vehicle": 53,
+          "share": 0.5696075203392744,
+          "kind": "fail",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4007,
+          "vehicle": 54,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 24,
+          "slots": 3
+        },
+        {
+          "option": 4035,
+          "vehicle": 55,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4145,
+          "vehicle": 56,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4255,
+          "vehicle": 57,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4311,
+          "vehicle": 58,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4421,
+          "vehicle": 59,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4450,
+          "vehicle": 60,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 6,
+          "slots": 3
+        },
+        {
+          "option": 4478,
+          "vehicle": 61,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 7,
+          "slots": 7
+        },
+        {
+          "option": 4506,
+          "vehicle": 62,
+          "share": 0.14317324875543566,
+          "kind": "station",
+          "station": 3,
+          "start": 23,
+          "slots": 5
+        },
+        {
+          "option": 4508,
+          "vehicle": 62,
+          "share": 0.23218617086537696,
+          "kind": "station",
+          "station": 3,
+          "start": 25,
+          "slots": 5
+        },
+        {
+          "option": 4509,
+          "vehicle": 62,
+          "share": 0.1109488671292617,
+          "kind": "station",
+          "station": 3,
+          "start": 26,
+          "slots": 5
+        },
+        {
+          "option": 4510,
+          "vehicle": 62,
+          "share": 0.03977509888153805,
+          "kind": "station",
+          "station": 3,
+          "start": 27,
+          "slots": 5
+        },
+        {
+          "option": 4511,
+          "vehicle": 62,
+          "share": 0.14522701078160033,
+          "kind": "station",
+          "station": 3,
+          "start": 28,
+          "slots": 5
+        },
+        {
+          "option": 4516,
+          "vehicle": 62,
+          "share": 0.3286896035867873,
+          "kind": "station",
+          "station": 3,
+          "start": 24,
+          "slots": 10
+        },
+        {
+          "option": 4534,
+          "vehicle": 63,
+          "share": 0.299779848292469,
+          "kind": "station",
+          "station": 1,
+          "start": 13,
+          "slots": 4
+        },
+        {
+          "option": 4535,
+          "vehicle": 63,
+          "share": 0.09910012032948219,
+          "kind": "station",
+          "station": 1,
+          "start": 14,
+          "slots": 4
+        },
+        {
+          "option": 4537,
+          "vehicle": 63,
+          "share": 0.16693297677579624,
+          "kind": "station",
+          "station": 1,
+          "start": 16,
+          "slots": 4
+        },
+        {
+          "option": 4538,
+          "vehicle": 63,
+          "share": 0.3573716835080979,
+          "kind": "station",
+          "station": 1,
+          "start": 17,
+          "slots": 4
+        },
+        {
+          "option": 4539,
+          "vehicle": 63,
+          "share": 0.07681537109415436,
+          "kind": "station",
+          "station": 1,
+          "start": 18,
+          "slots": 4
+        },
+        {
+          "option": 4589,
+          "vehicle": 64,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4644,
+          "vehicle": 65,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 34,
+          "slots": 6
+        },
+        {
+          "option": 4672,
+          "vehicle": 66,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4782,
+          "vehicle": 67,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4861,
+          "vehicle": 68,
+          "share": 0.5200516977272738,
+          "kind": "station",
+          "station": 2,
+          "start": 35,
+          "slots": 6
+        },
+        {
+          "option": 4862,
+          "vehicle": 68,
+          "share": 0.00469932286498712,
+          "kind": "station",
+          "station": 2,
+          "start": 36,
+          "slots": 6
+        },
+        {
+          "option": 4863,
+          "vehicle": 68,
+          "share": 0.08285697685216341,
+          "kind": "station",
+          "station": 2,
+          "start": 37,
+          "slots": 6
+        },
+        {
+          "option": 4864,
+          "vehicle": 68,
+          "share": 0.31301688468329547,
+          "kind": "station",
+          "station": 2,
+          "start": 38,
+          "slots": 6
+        },
+        {
+          "option": 4865,
+          "vehicle": 68,
+          "share": 0.07937511787228019,
+          "kind": "station",
+          "station": 2,
+          "start": 39,
+          "slots": 6
+        },
+        {
+          "option": 4916,
+          "vehicle": 69,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5026,
+          "vehicle": 70,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5136,
+          "vehicle": 71,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5165,
+          "vehicle": 72,
+          "share": 0.5826401861436691,
+          "kind": "station",
+          "station": 1,
+          "start": 24,
+          "slots": 9
+        },
+        {
+          "option": 5173,
+          "vehicle": 72,
+          "share": 0.4173598138563309,
+          "kind": "station",
+          "station": 1,
+          "start": 32,
+          "slots": 9
+        },
+        {
+          "option": 5193,
+          "vehicle": 73,
+          "share": 0.703907774108823,
+          "kind": "station",
+          "station": 0,
+          "start": 20,
+          "slots": 5
+        },
+        {
+          "option": 5194,
+          "vehicle": 73,
+          "share": 0.08199680273535571,
+          "kind": "station",
+          "station": 0,
+          "start": 21,
+          "slots": 5
+        },
+        {
+          "option": 5195,
+          "vehicle": 73,
+          "share": 0.2140954231558213,
+          "kind": "station",
+          "station": 0,
+          "start": 22,
+          "slots": 5
+        },
+        {
+          "option": 5221,
+          "vehicle": 74,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5331,
+          "vehicle": 75,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5414,
+          "vehicle": 76,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5495,
+          "vehicle": 77,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5607,
+          "vehicle": 78,
+          "share": 0.47412332302028504,
+          "kind": "station",
+          "station": 0,
+          "start": 29,
+          "slots": 5
+        },
+        {
+          "option": 5608,
+          "vehicle": 78,
+          "share": 0.21058286111086444,
+          "kind": "station",
+          "station": 0,
+          "start": 30,
+          "slots": 5
+        },
+        {
+          "option": 5609,
+          "vehicle": 78,
+          "share": 0.3152938158688505,
+          "kind": "station",
+          "station": 0,
+          "start": 31,
+          "slots": 5
+        },
+        {
+          "option": 5633,
+          "vehicle": 79,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 6,
+          "slots": 3
+        },
+        {
+          "option": 5661,
+          "vehicle": 80,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5663,
+          "vehicle": 81,
+          "share": 0.45651585758355523,
+          "kind": "station",
+          "station": 1,
+          "start": 28,
+          "slots": 7
+        },
+        {
+          "option": 5667,
+          "vehicle": 81,
+          "share": 0.35529907502441166,
+          "kind": "station",
+          "station": 1,
+          "start": 32,
+          "slots": 7
+        },
+        {
+          "option": 5668,
+          "vehicle": 81,
+          "share": 0.11016704398853798,
+          "kind": "station",
+          "station": 1,
+          "start": 33,
+          "slots": 7
+        },
+        {
+          "option": 5669,
+          "vehicle": 81,
+          "share": 0.07801802340349508,
+          "kind": "station",
+          "station": 1,
+          "start": 34,
+          "slots": 7
+        },
+        {
+          "option": 5691,
+          "vehicle": 82,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5747,
+          "vehicle": 83,
+          "share": 0.6677765137419286,
+          "kind": "station",
+          "station": 3,
+          "start": 9,
+          "slots": 8
+        },
+        {
+          "option": 5774,
+          "vehicle": 83,
+          "share": 0.3322234862580714,
+          "kind": "fail",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5780,
+          "vehicle": 84,
+          "share": 0.10716279655709157,
+          "kind": "station",
+          "station": 3,
+          "start": 39,
+          "slots": 5
+        },
+        {
+          "option": 5800,
+          "vehicle": 84,
+          "share": 0.3321118155945486,
+          "kind": "station",
+          "station": 3,
+          "start": 41,
+          "slots": 14
+        },
+        {
+          "option": 5801,
+          "vehicle": 84,
+          "share": 0.5607253878483598,
+          "kind": "station",
+          "station": 3,
+          "start": 42,
+          "slots": 14
+        },
+        {
+          "option": 5803,
+          "vehicle": 85,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5886,
+          "vehicle": 86,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5969,
+          "vehicle": 87,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6052,
+          "vehicle": 88,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 37,
+          "slots": 5
+        },
+        {
+          "option": 6080,
+          "vehicle": 89,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6136,
+          "vehicle": 90,
+          "share": 0.14464309185224225,
+          "kind": "station",
+          "station": 1,
+          "start": 29,
+          "slots": 4
+        },
+        {
+          "option": 6137,
+          "vehicle": 90,
+          "share": 0.6715788156999905,
+          "kind": "station",
+          "station": 1,
+          "start": 30,
+          "slots": 4
+        },
+        {
+          "option": 6138,
+          "vehicle": 90,
+          "share": 0.06963876812869106,
+          "kind": "station",
+          "station": 1,
+          "start": 31,
+          "slots": 4
+        },
+        {
+          "option": 6139,
+          "vehicle": 90,
+          "share": 0.006816234399422144,
+          "kind": "station",
+          "station": 1,
+          "start": 32,
+          "slots": 4
+        },
+        {
+          "option": 6140,
+          "vehicle": 90,
+          "share": 0.10732308991965413,
+          "kind": "station",
+          "station": 1,
+          "start": 33,
+          "slots": 4
+        },
+        {
+          "option": 6164,
+          "vehicle": 91,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6247,
+          "vehicle": 92,
+          "share": 0.7267856865208671,
+          "kind": "station",
+          "station": 1,
+          "start": 19,
+          "slots": 5
+        },
+        {
+          "option": 6248,
+          "vehicle": 92,
+          "share": 0.273214313479133,
+          "kind": "station",
+          "station": 1,
+          "start": 20,
+          "slots": 5
+        },
+        {
+          "option": 6275,
+          "vehicle": 93,
+          "share": 0.24053826685699445,
+          "kind": "station",
+          "station": 3,
+          "start": 16,
+          "slots": 3
+        },
+        {
+          "option": 6276,
+          "vehicle": 93,
+          "share": 0.17078311340706248,
+          "kind": "station",
+          "station": 3,
+          "start": 17,
+          "slots": 3
+        },
+        {
+          "option": 6277,
+          "vehicle": 93,
+          "share": 0.1426291806395195,
+          "kind": "station",
+          "station": 3,
+          "start": 18,
+          "slots": 3
+        },
+        {
+          "option": 6278,
+          "vehicle": 93,
+          "share": 0.23383218217604398,
+          "kind": "station",
+          "station": 3,
+          "start": 19,
+          "slots": 3
+        },
+        {
+          "option": 6280,
+          "vehicle": 93,
+          "share": 0.060306737579174804,
+          "kind": "station",
+          "station": 3,
+          "start": 21,
+          "slots": 3
+        },
+        {
+          "option": 6281,
+          "vehicle": 93,
+          "share": 0.15191051934120495,
+          "kind": "station",
+          "station": 3,
+          "start": 22,
+          "slots": 3
+        },
+        {
+          "option": 6357,
+          "vehicle": 94,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 31,
+          "slots": 3
+        },
+        {
+          "option": 6385,
+          "vehicle": 95,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6495,
+          "vehicle": 96,
+          "share": 0.8098954169319895,
+          "kind": "station",
+          "station": 0,
+          "start": 25,
+          "slots": 4
+        },
+        {
+          "option": 6502,
+          "vehicle": 96,
+          "share": 0.16638728932426994,
+          "kind": "station",
+          "station": 0,
+          "start": 32,
+          "slots": 4
+        },
+        {
+          "option": 6503,
+          "vehicle": 96,
+          "share": 0.023717293743740542,
+          "kind": "station",
+          "station": 0,
+          "start": 33,
+          "slots": 4
+        },
+        {
+          "option": 6550,
+          "vehicle": 97,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6660,
+          "vehicle": 98,
+          "share": 0.99700455537947,
+          "kind": "station",
+          "station": 1,
+          "start": 24,
+          "slots": 7
+        },
+        {
+          "option": 6661,
+          "vehicle": 98,
+          "share": 0.002995444620530032,
+          "kind": "station",
+          "station": 1,
+          "start": 25,
+          "slots": 7
+        },
+        {
+          "option": 6688,
+          "vehicle": 99,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        }
+      ]
+    },
+    "hard_milp": {
+      "available": true,
+      "passed": true,
+      "checks": {
+        "variable_bounds": true,
+        "binary_integrality": true,
+        "one_assignment_per_vehicle": true,
+        "served_vehicle_physics": true,
+        "grid_satisfied": true,
+        "objective_matches": true,
+        "plug_capacity_satisfied": true
+      },
+      "objective": 62666.48439277963,
+      "objective_difference": 5.820766091346741e-11,
+      "minimum_served_soc": 0.15042304886037375,
+      "grid_overloads": 0,
+      "plug_overloads": 0,
+      "unserved": 6.9999999999999964,
+      "allocations": [
+        {
+          "option": 0,
+          "vehicle": 0,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 110,
+          "vehicle": 1,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 256,
+          "vehicle": 2,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 9,
+          "slots": 8
+        },
+        {
+          "option": 279,
+          "vehicle": 3,
+          "share": 1.00000000000003,
+          "kind": "station",
+          "station": 1,
+          "start": 42,
+          "slots": 3
+        },
+        {
+          "option": 330,
+          "vehicle": 4,
+          "share": 0.9999999999999978,
+          "kind": "station",
+          "station": 0,
+          "start": 13,
+          "slots": 7
+        },
+        {
+          "option": 358,
+          "vehicle": 5,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 414,
+          "vehicle": 6,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 524,
+          "vehicle": 7,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 589,
+          "vehicle": 8,
+          "share": 0.9999999999999998,
+          "kind": "station",
+          "station": 1,
+          "start": 13,
+          "slots": 7
+        },
+        {
+          "option": 608,
+          "vehicle": 9,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 664,
+          "vehicle": 10,
+          "share": 1.0,
+          "kind": "fail",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 665,
+          "vehicle": 11,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 748,
+          "vehicle": 12,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 854,
+          "vehicle": 13,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 991,
+          "vehicle": 14,
+          "share": 0.9999999999999947,
+          "kind": "station",
+          "station": 1,
+          "start": 24,
+          "slots": 4
+        },
+        {
+          "option": 1019,
+          "vehicle": 15,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1102,
+          "vehicle": 16,
+          "share": 1.0,
+          "kind": "fail",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1130,
+          "vehicle": 17,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 19,
+          "slots": 5
+        },
+        {
+          "option": 1159,
+          "vehicle": 18,
+          "share": 0.9999999999999971,
+          "kind": "station",
+          "station": 0,
+          "start": 17,
+          "slots": 6
+        },
+        {
+          "option": 1186,
+          "vehicle": 19,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1296,
+          "vehicle": 20,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1325,
+          "vehicle": 21,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1435,
+          "vehicle": 22,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1545,
+          "vehicle": 23,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1664,
+          "vehicle": 24,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 15,
+          "slots": 6
+        },
+        {
+          "option": 1683,
+          "vehicle": 25,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1712,
+          "vehicle": 26,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1822,
+          "vehicle": 27,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1932,
+          "vehicle": 28,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2015,
+          "vehicle": 29,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2125,
+          "vehicle": 30,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2208,
+          "vehicle": 31,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2291,
+          "vehicle": 32,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2347,
+          "vehicle": 33,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2457,
+          "vehicle": 34,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2567,
+          "vehicle": 35,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2677,
+          "vehicle": 36,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2798,
+          "vehicle": 37,
+          "share": 1.0000000000000155,
+          "kind": "station",
+          "station": 1,
+          "start": 36,
+          "slots": 7
+        },
+        {
+          "option": 2815,
+          "vehicle": 38,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2926,
+          "vehicle": 39,
+          "share": 1.0000000000000027,
+          "kind": "station",
+          "station": 0,
+          "start": 9,
+          "slots": 4
+        },
+        {
+          "option": 2953,
+          "vehicle": 40,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3063,
+          "vehicle": 41,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3173,
+          "vehicle": 42,
+          "share": 1.0,
+          "kind": "fail",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3174,
+          "vehicle": 43,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3284,
+          "vehicle": 44,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3367,
+          "vehicle": 45,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3450,
+          "vehicle": 46,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3563,
+          "vehicle": 47,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 44,
+          "slots": 12
+        },
+        {
+          "option": 3565,
+          "vehicle": 48,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3594,
+          "vehicle": 49,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3704,
+          "vehicle": 50,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3840,
+          "vehicle": 51,
+          "share": 1.000000000000013,
+          "kind": "station",
+          "station": 1,
+          "start": 38,
+          "slots": 20
+        },
+        {
+          "option": 3869,
+          "vehicle": 52,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4006,
+          "vehicle": 53,
+          "share": 1.0,
+          "kind": "fail",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4007,
+          "vehicle": 54,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 24,
+          "slots": 3
+        },
+        {
+          "option": 4035,
+          "vehicle": 55,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4145,
+          "vehicle": 56,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4255,
+          "vehicle": 57,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4311,
+          "vehicle": 58,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4421,
+          "vehicle": 59,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4450,
+          "vehicle": 60,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 6,
+          "slots": 3
+        },
+        {
+          "option": 4478,
+          "vehicle": 61,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 7,
+          "slots": 7
+        },
+        {
+          "option": 4517,
+          "vehicle": 62,
+          "share": 1.0000000000000242,
+          "kind": "station",
+          "station": 3,
+          "start": 25,
+          "slots": 10
+        },
+        {
+          "option": 4547,
+          "vehicle": 63,
+          "share": 0.9999999999999996,
+          "kind": "station",
+          "station": 1,
+          "start": 17,
+          "slots": 8
+        },
+        {
+          "option": 4589,
+          "vehicle": 64,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4644,
+          "vehicle": 65,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 34,
+          "slots": 6
+        },
+        {
+          "option": 4672,
+          "vehicle": 66,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4782,
+          "vehicle": 67,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4870,
+          "vehicle": 68,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 35,
+          "slots": 11
+        },
+        {
+          "option": 4916,
+          "vehicle": 69,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5026,
+          "vehicle": 70,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5136,
+          "vehicle": 71,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5192,
+          "vehicle": 72,
+          "share": 0.999999999999996,
+          "kind": "fail",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5202,
+          "vehicle": 73,
+          "share": 0.9999999999999976,
+          "kind": "station",
+          "station": 0,
+          "start": 20,
+          "slots": 10
+        },
+        {
+          "option": 5221,
+          "vehicle": 74,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5331,
+          "vehicle": 75,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5414,
+          "vehicle": 76,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5495,
+          "vehicle": 77,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5610,
+          "vehicle": 78,
+          "share": 0.9999999999999944,
+          "kind": "station",
+          "station": 0,
+          "start": 32,
+          "slots": 5
+        },
+        {
+          "option": 5633,
+          "vehicle": 79,
+          "share": 1.0000000000000018,
+          "kind": "station",
+          "station": 0,
+          "start": 6,
+          "slots": 3
+        },
+        {
+          "option": 5661,
+          "vehicle": 80,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5672,
+          "vehicle": 81,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 28,
+          "slots": 13
+        },
+        {
+          "option": 5691,
+          "vehicle": 82,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5774,
+          "vehicle": 83,
+          "share": 1.0,
+          "kind": "fail",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5784,
+          "vehicle": 84,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 34,
+          "slots": 10
+        },
+        {
+          "option": 5803,
+          "vehicle": 85,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5886,
+          "vehicle": 86,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5969,
+          "vehicle": 87,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6052,
+          "vehicle": 88,
+          "share": 0.999999999999996,
+          "kind": "station",
+          "station": 0,
+          "start": 37,
+          "slots": 5
+        },
+        {
+          "option": 6080,
+          "vehicle": 89,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6140,
+          "vehicle": 90,
+          "share": 1.000000000000003,
+          "kind": "station",
+          "station": 1,
+          "start": 33,
+          "slots": 4
+        },
+        {
+          "option": 6164,
+          "vehicle": 91,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6274,
+          "vehicle": 92,
+          "share": 1.0,
+          "kind": "fail",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6293,
+          "vehicle": 93,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 16,
+          "slots": 9
+        },
+        {
+          "option": 6357,
+          "vehicle": 94,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 31,
+          "slots": 3
+        },
+        {
+          "option": 6385,
+          "vehicle": 95,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6504,
+          "vehicle": 96,
+          "share": 0.9999999999999926,
+          "kind": "station",
+          "station": 0,
+          "start": 25,
+          "slots": 8
+        },
+        {
+          "option": 6550,
+          "vehicle": 97,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6663,
+          "vehicle": 98,
+          "share": 1.0000000000000009,
+          "kind": "station",
+          "station": 1,
+          "start": 27,
+          "slots": 7
+        },
+        {
+          "option": 6688,
+          "vehicle": 99,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        }
+      ]
+    },
+    "heuristic": {
+      "available": true,
+      "passed": true,
+      "checks": {
+        "variable_bounds": true,
+        "binary_integrality": true,
+        "one_assignment_per_vehicle": true,
+        "served_vehicle_physics": true,
+        "grid_satisfied": true,
+        "objective_matches": true,
+        "plug_capacity_satisfied": true
+      },
+      "objective": 61586.1342600978,
+      "objective_difference": 0.0,
+      "minimum_served_soc": 0.15042304886037375,
+      "grid_overloads": 0,
+      "plug_overloads": 0,
+      "unserved": 6.0,
+      "allocations": [
+        {
+          "option": 0,
+          "vehicle": 0,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 110,
+          "vehicle": 1,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 220,
+          "vehicle": 2,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 9,
+          "slots": 4
+        },
+        {
+          "option": 291,
+          "vehicle": 3,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 45,
+          "slots": 6
+        },
+        {
+          "option": 333,
+          "vehicle": 4,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 16,
+          "slots": 7
+        },
+        {
+          "option": 358,
+          "vehicle": 5,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 414,
+          "vehicle": 6,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 524,
+          "vehicle": 7,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 584,
+          "vehicle": 8,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 17,
+          "slots": 4
+        },
+        {
+          "option": 608,
+          "vehicle": 9,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 664,
+          "vehicle": 10,
+          "share": 1.0,
+          "kind": "fail",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 665,
+          "vehicle": 11,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 748,
+          "vehicle": 12,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 854,
+          "vehicle": 13,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 999,
+          "vehicle": 14,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 32,
+          "slots": 4
+        },
+        {
+          "option": 1019,
+          "vehicle": 15,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1102,
+          "vehicle": 16,
+          "share": 1.0,
+          "kind": "fail",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1130,
+          "vehicle": 17,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 19,
+          "slots": 5
+        },
+        {
+          "option": 1162,
+          "vehicle": 18,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 20,
+          "slots": 6
+        },
+        {
+          "option": 1186,
+          "vehicle": 19,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1296,
+          "vehicle": 20,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1325,
+          "vehicle": 21,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1435,
+          "vehicle": 22,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1545,
+          "vehicle": 23,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1672,
+          "vehicle": 24,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 23,
+          "slots": 6
+        },
+        {
+          "option": 1683,
+          "vehicle": 25,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1712,
+          "vehicle": 26,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1822,
+          "vehicle": 27,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 1932,
+          "vehicle": 28,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2015,
+          "vehicle": 29,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2125,
+          "vehicle": 30,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2208,
+          "vehicle": 31,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2291,
+          "vehicle": 32,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2347,
+          "vehicle": 33,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2457,
+          "vehicle": 34,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2567,
+          "vehicle": 35,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2677,
+          "vehicle": 36,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2803,
+          "vehicle": 37,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 41,
+          "slots": 7
+        },
+        {
+          "option": 2815,
+          "vehicle": 38,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 2930,
+          "vehicle": 39,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 13,
+          "slots": 4
+        },
+        {
+          "option": 2953,
+          "vehicle": 40,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3063,
+          "vehicle": 41,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3173,
+          "vehicle": 42,
+          "share": 1.0,
+          "kind": "fail",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3174,
+          "vehicle": 43,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3284,
+          "vehicle": 44,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3367,
+          "vehicle": 45,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3450,
+          "vehicle": 46,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3564,
+          "vehicle": 47,
+          "share": 1.0,
+          "kind": "fail",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3565,
+          "vehicle": 48,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3594,
+          "vehicle": 49,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3704,
+          "vehicle": 50,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 3867,
+          "vehicle": 51,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 38,
+          "slots": 20
+        },
+        {
+          "option": 3869,
+          "vehicle": 52,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4006,
+          "vehicle": 53,
+          "share": 1.0,
+          "kind": "fail",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4007,
+          "vehicle": 54,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 24,
+          "slots": 3
+        },
+        {
+          "option": 4035,
+          "vehicle": 55,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4145,
+          "vehicle": 56,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4255,
+          "vehicle": 57,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4311,
+          "vehicle": 58,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4421,
+          "vehicle": 59,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4450,
+          "vehicle": 60,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 6,
+          "slots": 3
+        },
+        {
+          "option": 4478,
+          "vehicle": 61,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 7,
+          "slots": 7
+        },
+        {
+          "option": 4529,
+          "vehicle": 62,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 28,
+          "slots": 14
+        },
+        {
+          "option": 4534,
+          "vehicle": 63,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 13,
+          "slots": 4
+        },
+        {
+          "option": 4589,
+          "vehicle": 64,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4650,
+          "vehicle": 65,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 40,
+          "slots": 6
+        },
+        {
+          "option": 4672,
+          "vehicle": 66,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4782,
+          "vehicle": 67,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 4861,
+          "vehicle": 68,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 35,
+          "slots": 6
+        },
+        {
+          "option": 4916,
+          "vehicle": 69,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5026,
+          "vehicle": 70,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5136,
+          "vehicle": 71,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5187,
+          "vehicle": 72,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 28,
+          "slots": 25
+        },
+        {
+          "option": 5199,
+          "vehicle": 73,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 26,
+          "slots": 5
+        },
+        {
+          "option": 5221,
+          "vehicle": 74,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5331,
+          "vehicle": 75,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5414,
+          "vehicle": 76,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5495,
+          "vehicle": 77,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5618,
+          "vehicle": 78,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 31,
+          "slots": 10
+        },
+        {
+          "option": 5633,
+          "vehicle": 79,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 6,
+          "slots": 3
+        },
+        {
+          "option": 5661,
+          "vehicle": 80,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5670,
+          "vehicle": 81,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 35,
+          "slots": 7
+        },
+        {
+          "option": 5691,
+          "vehicle": 82,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5756,
+          "vehicle": 83,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 9,
+          "slots": 15
+        },
+        {
+          "option": 5802,
+          "vehicle": 84,
+          "share": 1.0,
+          "kind": "fail",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5803,
+          "vehicle": 85,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5886,
+          "vehicle": 86,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 5969,
+          "vehicle": 87,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6055,
+          "vehicle": 88,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 40,
+          "slots": 5
+        },
+        {
+          "option": 6080,
+          "vehicle": 89,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6161,
+          "vehicle": 90,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 36,
+          "slots": 12
+        },
+        {
+          "option": 6164,
+          "vehicle": 91,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6248,
+          "vehicle": 92,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 20,
+          "slots": 5
+        },
+        {
+          "option": 6300,
+          "vehicle": 93,
+          "share": 1.0,
+          "kind": "station",
+          "station": 3,
+          "start": 23,
+          "slots": 9
+        },
+        {
+          "option": 6357,
+          "vehicle": 94,
+          "share": 1.0,
+          "kind": "station",
+          "station": 2,
+          "start": 31,
+          "slots": 3
+        },
+        {
+          "option": 6385,
+          "vehicle": 95,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6509,
+          "vehicle": 96,
+          "share": 1.0,
+          "kind": "station",
+          "station": 0,
+          "start": 30,
+          "slots": 8
+        },
+        {
+          "option": 6550,
+          "vehicle": 97,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        },
+        {
+          "option": 6662,
+          "vehicle": 98,
+          "share": 1.0,
+          "kind": "station",
+          "station": 1,
+          "start": 26,
+          "slots": 7
+        },
+        {
+          "option": 6688,
+          "vehicle": 99,
+          "share": 1.0,
+          "kind": "direct",
+          "station": -1,
+          "start": 0,
+          "slots": 0
+        }
+      ]
+    }
+  }
 }

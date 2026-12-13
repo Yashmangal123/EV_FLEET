@@ -1,132 +1,163 @@
-"""Generate all 6 publication-quality figures into figures/."""
-import json
+"""Generate the optimization figures from measured project results."""
 import os
+
+from project_io import FIGURES, ROOT, read_result
+
+os.environ.setdefault("MPLCONFIGDIR", str(ROOT / ".mplconfig"))
+import matplotlib
+
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from easy_lp import DEFAULT_WEIGHTS, build_options, evaluate_plan, load_data, make_scenario, nearest_station_baseline
+
+from easy_lp import load_data, make_scenario
+
+LABELS = {"easy_lp": "EASY LP", "nearest": "Nearest", "greedy": "Priced greedy",
+          "rounded": "Rounded LP", "hard_relaxation": "HARD relaxation", "hard_milp": "HARD MILP",
+          "heuristic": "Annealing"}
+
+
+def save(fig, name):
+    fig.tight_layout()
+    fig.savefig(FIGURES / name, dpi=180)
+    plt.close(fig)
 
 
 def main():
-    os.makedirs("figures", exist_ok=True)
-    with open("results/easy_results.json") as f:
-        easy_data = json.load(f)
-    with open("results/hard_results.json") as f:
-        hard_data = json.load(f)
-    with open("results/experiments_results.json") as f:
-        exp_data = json.load(f)
+    FIGURES.mkdir(exist_ok=True)
+    exp = read_result("experiments_results.json")
+    main_case = exp["comparison"]
+    methods = main_case["methods"]
+    params = main_case["params"]
+    sc = make_scenario(*load_data(), K=params["K"], seed=params["seed"], grid_mult=params["grid_mult"],
+                       tariff_mult=params["tariff_mult"])
 
-    ev, loc, xy, stations, load_hr, std_hr, queue_hr = load_data()
-    sc = make_scenario(ev, loc, xy, stations, load_hr, std_hr, queue_hr, K=100, seed=0)
-
-    opts_easy = build_options(sc, DEFAULT_WEIGHTS, kappa=0.0, use_taper=False)
-    nearest_ev = evaluate_plan(sc, opts_easy, nearest_station_baseline(sc, opts_easy), DEFAULT_WEIGHTS)
-    hard_charge = np.array(hard_data["full"]["eval"]["charge_load"])
-    near_charge = np.array(nearest_ev["charge_load"])
-
-    fig, axes = plt.subplots(2, 2, figsize=(12, 8), sharex=True)
-    clock = sc["clock"]
+    fig, axes = plt.subplots(2, 2, figsize=(11, 7), sharex=True)
     for s, ax in enumerate(axes.flat):
-        st_name = sc["loc_names"][sc["stations"][s]]
-        ax.plot(clock, sc["Lhat"][s] + near_charge[s], "--", color="#d62728", label="Nearest (Uncoordinated)")
-        ax.plot(clock, sc["Lhat"][s] + hard_charge[s], "-", color="#2ca02c", lw=2, label="Hard MILP (Optimal)")
-        ax.axhline(sc["G"][s], color="black", lw=1.5, linestyle=":", label=f"Grid Limit ({sc['G'][s]:.1f} kW)")
-        ax.fill_between(clock, 0, sc["Lhat"][s], color="gray", alpha=0.2, label="Background Load")
-        ax.set_title(f"Station {st_name} ({sc['plugs'][s]} plugs)")
-        ax.set_ylabel("Load (kW)")
-        ax.grid(alpha=0.3)
-        if s == 0:
-            ax.legend(fontsize=8)
-    axes[1, 0].set_xlabel("Hour of Day")
-    axes[1, 1].set_xlabel("Hour of Day")
-    plt.suptitle("Station Load vs Grid Limit Across the Day", fontsize=13, fontweight="bold")
-    plt.tight_layout()
-    plt.savefig("figures/station_load_vs_grid.png", dpi=200)
-    plt.close()
+        if s >= sc["S"]:
+            ax.set_visible(False)
+            continue
+        clock, bg = sc["clock"], sc["Lhat"][s]
+        ax.fill_between(clock, 0, bg, alpha=0.13, color="gray", step="post", label="Background")
+        for name, color in [("nearest", "#d1495b"), ("hard_milp", "#228a67")]:
+            if methods[name]["eval"]:
+                ax.step(clock, bg + methods[name]["eval"]["charge_load"][s], where="post", color=color,
+                        label=LABELS[name])
+        ax.axhline(sc["G"][s], color="black", linestyle=":", label="Grid limit")
+        ax.step(clock, sc["G"][s] - params["robust_z"] * sc["Sigma"][s], color="#774a9e", where="post",
+                linestyle="--", label="HARD nominal load ceiling")
+        ax.set(title=f"Station {sc['loc_names'][sc['stations'][s]]} · {sc['plugs'][s]} plugs",
+               ylabel="Load (kW)", xlabel="Hour")
+        ax.grid(alpha=0.2)
+    axes[0, 0].legend(fontsize=8, loc="upper right")
+    fig.suptitle("Slot-average station load and grid limits")
+    save(fig, "station_load_vs_grid.png")
 
-    e_cnt = easy_data["lp_counts_fractional"]
-    h_cnt = hard_data["full"]["eval"]["counts"]
-    cats = ["Direct", "Charge at Station", "Fail (Unserved)"]
-    e_vals = [e_cnt["direct"], e_cnt["station"], e_cnt["fail"]]
-    h_vals = [h_cnt["direct"], h_cnt["station"], h_cnt["fail"]]
-    x_pos = np.arange(len(cats))
-    fig, ax = plt.subplots(figsize=(7, 4.5))
-    ax.bar(x_pos - 0.18, e_vals, width=0.35, label="Easy LP", color="#1f77b4")
-    ax.bar(x_pos + 0.18, h_vals, width=0.35, label="Hard MILP", color="#ff7f0e")
-    ax.set_xticks(x_pos)
-    ax.set_xticklabels(cats)
-    ax.set_ylabel("Number of Vehicles")
-    ax.set_title("Fleet Decision Breakdown: Easy LP vs Hard MILP")
+    names = [name for name in LABELS if methods[name]["eval"]]
+    fig, ax = plt.subplots(figsize=(10, 4.6))
+    bars = ax.bar([LABELS[name] for name in names], [methods[name]["objective"] for name in names],
+                  color=["#21867a" if methods[name]["verification"]["passed"] else "#bc5462" for name in names])
+    ax.bar_label(bars, labels=["" if methods[n]["verification"]["passed"] else "grid violation"
+                               for n in names], padding=3, fontsize=8)
+    ax.set(ylabel="Weighted objective", title="Same fleet, nominal EASY options and robust HARD options")
+    ax.tick_params(axis="x", rotation=18)
+    ax.margins(y=0.15)
+    ax.grid(axis="y", alpha=0.2)
+    save(fig, "algorithm_comparison.png")
+
+    fig, ax = plt.subplots(figsize=(7.5, 4.5))
+    names = [name for name in ("easy_lp", "hard_milp", "heuristic") if methods[name]["eval"]]
+    x = np.arange(3)
+    for i, name in enumerate(names):
+        counts = methods[name]["eval"]["counts"]
+        ax.bar(x + (i - (len(names) - 1) / 2) * 0.23, [counts[k] for k in ("direct", "station", "fail")],
+               width=0.23, label=LABELS[name])
+    ax.set(xticks=x, xticklabels=["Direct", "Charge", "Unserved"], ylabel="Vehicles or assignment shares",
+           title="Fleet decisions")
     ax.legend()
-    ax.grid(axis="y", alpha=0.3)
-    plt.tight_layout()
-    plt.savefig("figures/decision_breakdown.png", dpi=200)
-    plt.close()
+    ax.grid(axis="y", alpha=0.2)
+    save(fig, "decision_breakdown.png")
 
-    par = exp_data["pareto"]
-    waits = [p["wait_time_min"] for p in par]
-    bills = [p["energy_bill"] for p in par]
-    fig, ax = plt.subplots(figsize=(7, 4.5))
-    ax.plot(waits, bills, marker="o", color="#9467bd", lw=2)
-    for p in par:
-        ax.annotate(f"w_wait={p['w_wait']}", (p["wait_time_min"], p["energy_bill"]),
-                    textcoords="offset points", xytext=(6, 4), fontsize=8)
-    ax.set_xlabel("Total Waiting Time (minutes)")
-    ax.set_ylabel("Total Electricity Bill")
-    ax.set_title("Pareto Trade-Off Curve: Waiting Time vs Electricity Cost")
-    ax.grid(alpha=0.3)
-    plt.tight_layout()
-    plt.savefig("figures/pareto_curve.png", dpi=200)
-    plt.close()
+    fig, ax = plt.subplots(figsize=(7.5, 4.6))
+    for row in exp["pareto"]:
+        if row["eval"] is None:
+            continue
+        e = row["eval"]
+        x, y = e["wait_time_min"], e["energy_bill"]
+        ax.scatter(x, y, marker="o" if row["nondominated"] else "x", color="#774a9e")
+        ax.annotate(f"{row['w_wait']:g} / {row['w_energy']:g}", (x, y), xytext=(5, 5),
+                    textcoords="offset points", fontsize=8)
+    ax.set(xlabel="Total waiting (min)", ylabel="Electricity bill (currency units)",
+           title="Weight sweep · wait weight / bill weight")
+    ax.grid(alpha=0.2)
+    ax.margins(0.15)
+    save(fig, "pareto_curve.png")
 
-    sc_rows = exp_data["scaling"]
-    ks = [r["K"] for r in sc_rows]
-    fig, ax = plt.subplots(figsize=(7, 4.5))
-    ax.plot(ks, [r["lp_time"] for r in sc_rows], marker="o", label="Easy LP (HiGHS)")
-    ax.plot(ks, [r["milp_time"] for r in sc_rows], marker="s", label="Hard MILP (CBC)")
-    ax.plot(ks, [r["heur_time"] for r in sc_rows], marker="^", label="Heuristic (SA)")
-    ax.set_xlabel("Fleet Size (K vehicles)")
-    ax.set_ylabel("Runtime (seconds)")
-    ax.set_title("Solver Runtime Scaling with Fleet Size K")
+    fig, ax = plt.subplots(figsize=(7.5, 4.6))
+    for name in ("easy_lp", "hard_milp", "heuristic"):
+        records = [row["methods"][name] for row in exp["scaling"]]
+        ks = [row["params"]["K"] for row in exp["scaling"]]
+        ax.plot(ks, [r["runtime_sec"] for r in records], "o-", label=LABELS[name])
+        if name == "hard_milp":
+            for k, record in zip(ks, records):
+                if not record["optimal"]:
+                    ax.annotate("limit", (k, record["runtime_sec"]), fontsize=8, xytext=(3, 5),
+                                textcoords="offset points")
+    ax.set(xlabel="Fleet size", ylabel="Runtime (s, log scale)", title="Runtime versus fleet size", yscale="log")
     ax.legend()
-    ax.grid(alpha=0.3)
-    plt.tight_layout()
-    plt.savefig("figures/runtime_vs_k.png", dpi=200)
-    plt.close()
+    ax.grid(alpha=0.2)
+    save(fig, "runtime_vs_k.png")
+
+    fig, (ax, bottom) = plt.subplots(2, 1, figsize=(7.5, 6.3), sharex=True)
+    grid = exp["grid_sensitivity"]
+    scales = [r["params"]["grid_mult"] for r in grid]
+    for name in ("easy_lp", "greedy", "hard_milp", "heuristic"):
+        ax.plot(scales, [r["methods"][name]["objective"] if r["methods"][name]["eval"]
+                        and r["methods"][name]["eval"]["valid"] else np.nan for r in grid],
+                "o-", label=LABELS[name])
+    bottom.plot(scales, [r["robust_background_overloads"] for r in grid], "s-", color="#bc5462",
+                label="Robust background violations")
+    bottom.plot(scales, [r["nominal_background_overloads"] for r in grid], "o-", label="Nominal background violations")
+    ax.set(ylabel="Weighted objective", title="Grid sensitivity · feasible objectives")
+    bottom.set(xlabel="Grid capacity multiplier", ylabel="Station-slots")
+    for a in (ax, bottom):
+        a.legend()
+        a.grid(alpha=0.2)
+    save(fig, "grid_sensitivity.png")
 
     fig, ax = plt.subplots(figsize=(7, 6))
-    non_st = [i for i in range(len(xy)) if i not in stations]
-    ax.scatter(xy[non_st, 0], xy[non_st, 1], c="#1f77b4", s=60, label="Cities / Ports / Warehouses")
-    ax.scatter(xy[stations, 0], xy[stations, 1], c="#d62728", marker="^", s=180, label="Power Plant Stations")
-    for i, name in enumerate(sc["loc_names"]):
-        ax.annotate(name, (xy[i, 0], xy[i, 1]), textcoords="offset points", xytext=(4, 4), fontsize=8)
-    for v in sc["vehicles"][:15]:
-        o_xy, d_xy = xy[v["origin"]], xy[v["dest"]]
-        ax.plot([o_xy[0], d_xy[0]], [o_xy[1], d_xy[1]], color="gray", alpha=0.25, lw=0.8)
-    ax.set_xlabel("X Coordinate (km)")
-    ax.set_ylabel("Y Coordinate (km)")
-    ax.set_title("31-Node Network Map & Charging Stations (First 15 Trips Shown)")
+    xy, stations = sc["xy"], sc["stations"]
+    other = sorted(set(range(len(xy))) - set(stations))
+    ax.scatter(*xy[other].T, c="#296ca4", s=30, label="Other nodes")
+    ax.scatter(*xy[stations].T, c="#d1495b", marker="^", s=110, label="Charging stations")
+    for name, coords in zip(sc["loc_names"], xy):
+        ax.annotate(name, coords, xytext=(4, 4), textcoords="offset points", fontsize=8)
+    for vehicle in sc["vehicles"][:15]:
+        ax.plot(*xy[[vehicle["origin"], vehicle["dest"]]].T, color="gray", alpha=0.25)
+    ax.set(xlabel="X (assumed km)", ylabel="Y (assumed km)", aspect="equal",
+           title="Charging network and first 15 origin–destination pairs")
     ax.legend()
-    ax.grid(alpha=0.3)
-    plt.tight_layout()
-    plt.savefig("figures/network_map.png", dpi=200)
-    plt.close()
+    ax.grid(alpha=0.2)
+    save(fig, "network_map.png")
 
-    lad = exp_data["ablation_ladder"]
-    labels = [r["step"] for r in lad]
-    objs = [r["objective"] for r in lad]
-    fig, ax = plt.subplots(figsize=(8.5, 4.5))
-    bars = ax.bar(labels, objs, color=["#1f77b4"] + ["#ff7f0e"] * (len(labels) - 1))
-    for b, r in zip(bars, lad):
-        ax.text(b.get_x() + b.get_width() / 2, r["objective"] + 200,
-                f"+{r['por_pct']:.1f}%", ha="center", fontsize=8, fontweight="bold")
-    ax.set_ylabel("Total Objective Cost")
-    ax.set_title("Price of Realism: Step-by-Step Complexity Ladder")
-    plt.xticks(rotation=20, ha="right")
-    ax.grid(axis="y", alpha=0.3)
-    plt.tight_layout()
-    plt.savefig("figures/price_of_realism.png", dpi=200)
-    plt.close()
-    print("Saved all 6 figures to figures/")
+    fig, ax = plt.subplots(figsize=(9, 4.8))
+    ladder = exp["ablation_ladder"]
+    for i, row in enumerate(ladder):
+        if row["por_pct"] is not None:
+            upper, lower = row["por_pct"], row["por_lower_pct"]
+            ax.scatter(i, upper, color="#774a9e", marker="o" if row["optimal"] else "^", zorder=2)
+            if lower is not None and not row["optimal"]:
+                ax.vlines(i, lower, upper, color="#774a9e", linewidth=2)
+            label = f"{upper:+.1f}%" + ("" if row["optimal"] else " incumbent")
+            ax.annotate(label, (i, upper), xytext=(0, 5), ha="center", textcoords="offset points", fontsize=8)
+    ax.axhline(0, color="gray", lw=1)
+    ax.set(xticks=range(len(ladder)), xticklabels=[r["step"] for r in ladder],
+           ylabel="Change vs EASY optimum (%)", title="Price of Realism ablation · bars span solver bound to incumbent")
+    ax.tick_params(axis="x", rotation=20)
+    ax.margins(y=0.16)
+    ax.grid(axis="y", alpha=0.2)
+    save(fig, "price_of_realism.png")
+    print("Saved eight optimization figures to figures/")
 
 
 if __name__ == "__main__":

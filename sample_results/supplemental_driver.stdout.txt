@@ -1,0 +1,3 @@
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -B -u experiments.py --section comparison --K 50 --seed 17 --w-wait 5 --w-energy 0.5 --w-peak 0 --time-limit 10.0 --output /home/tanush/Downloads/EV_FLEET-main/sample_results/weighted_comparison/results.json
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -B -u experiments.py --section comparison --K 100 --seed 0 --grid 0.55 --time-limit 10.0 --output /home/tanush/Downloads/EV_FLEET-main/sample_results/background_stress/results.json
+Supplemental command exit statuses [0, 0]

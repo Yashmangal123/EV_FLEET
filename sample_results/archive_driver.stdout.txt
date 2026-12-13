@@ -1,0 +1,13 @@
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -B -u run_all.py --time-limit 10.0
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -B -u experiments.py --section comparison --K 20 --seed 0 --time-limit 10.0 --output /home/tanush/Downloads/EV_FLEET-main/sample_results/fleet_20/results.json
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -B -u experiments.py --section comparison --K 20 --seed 17 --time-limit 10.0 --output /home/tanush/Downloads/EV_FLEET-main/sample_results/fleet_20/seed_17/results.json
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -B -u experiments.py --section comparison --K 50 --seed 0 --time-limit 10.0 --output /home/tanush/Downloads/EV_FLEET-main/sample_results/fleet_50/results.json
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -B -u experiments.py --section comparison --K 50 --seed 17 --time-limit 10.0 --output /home/tanush/Downloads/EV_FLEET-main/sample_results/fleet_50/seed_17/results.json
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -B -u experiments.py --section comparison --K 100 --seed 0 --time-limit 10.0 --output /home/tanush/Downloads/EV_FLEET-main/sample_results/fleet_100/results.json
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -B -u experiments.py --section comparison --K 100 --seed 17 --time-limit 10.0 --output /home/tanush/Downloads/EV_FLEET-main/sample_results/fleet_100/seed_17/results.json
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -B -u experiments.py --section comparison --K 200 --seed 0 --time-limit 10.0 --output /home/tanush/Downloads/EV_FLEET-main/sample_results/fleet_200/results.json
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -B -u experiments.py --section comparison --K 200 --seed 17 --time-limit 10.0 --output /home/tanush/Downloads/EV_FLEET-main/sample_results/fleet_200/seed_17/results.json
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -B -u experiments.py --section grid --time-limit 10.0 --output /home/tanush/Downloads/EV_FLEET-main/sample_results/grid_sensitivity/results.json
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -B -u experiments.py --section pareto --time-limit 10.0 --output /home/tanush/Downloads/EV_FLEET-main/sample_results/pareto_analysis/results.json
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -B -u experiments.py --section realism --time-limit 10.0 --output /home/tanush/Downloads/EV_FLEET-main/sample_results/price_of_realism/results.json
+Archived 12 commands in /home/tanush/Downloads/EV_FLEET-main/sample_results. Nonzero exits 0.

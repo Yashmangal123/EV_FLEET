@@ -1,0 +1,37 @@
+Traceback (most recent call last):
+  File "/home/tanush/Downloads/EV_FLEET-main/app.py", line 326, in <module>
+    main()
+  File "/home/tanush/Downloads/EV_FLEET-main/app.py", line 316, in main
+    with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socketserver.py", line 453, in __init__
+    self.socket = socket.socket(self.address_family,
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socket.py", line 233, in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+PermissionError: [Errno 1] Operation not permitted
+setUpClass (test_http.HttpTests) ... ERROR
+test_dataset_branches_and_divergence (test_models.ModelTests.test_dataset_branches_and_divergence) ... ok
+test_pareto_marks_dominated_but_preserves_ties_and_tradeoffs (test_models.ModelTests.test_pareto_marks_dominated_but_preserves_ties_and_tradeoffs) ... ok
+test_sampling_is_independent_of_grid_and_fleet_size (test_models.ModelTests.test_sampling_is_independent_of_grid_and_fleet_size) ... ok
+test_shadow_price_via_headroom_perturbation (test_models.ModelTests.test_shadow_price_via_headroom_perturbation) ... ok
+test_signed_background_grid_constraint (test_models.ModelTests.test_signed_background_grid_constraint) ... ok
+test_taper_integrates_bulk_crossing_and_partial_final_slot (test_models.ModelTests.test_taper_integrates_bulk_crossing_and_partial_final_slot) ... ok
+test_temporal_split_keeps_equal_timestamps_together (test_models.ModelTests.test_temporal_split_keeps_equal_timestamps_together) ... ok
+test_time_limit_keeps_raw_gap_and_checks_canonical_incumbent (test_models.ModelTests.test_time_limit_keeps_raw_gap_and_checks_canonical_incumbent) ... ok
+test_timeout_without_candidate (test_models.ModelTests.test_timeout_without_candidate) ... ok
+test_verifier_rejects_duplicate_fractional_binaries (test_models.ModelTests.test_verifier_rejects_duplicate_fractional_binaries) ... ok
+test_zero_peak_price_keeps_feasibility (test_models.ModelTests.test_zero_peak_price_keeps_feasibility) ... ok
+
+======================================================================
+ERROR: setUpClass (test_http.HttpTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tanush/Downloads/EV_FLEET-main/tests/test_http.py", line 31, in setUpClass
+    raise RuntimeError(f"Server failed to start. Startup output {line!r}")
+RuntimeError: Server failed to start. Startup output ''
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.294s
+
+FAILED (errors=1)

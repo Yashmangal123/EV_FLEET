@@ -1,0 +1,81 @@
+
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -u -B /home/tanush/Downloads/EV_FLEET-main/data_exploration.py
+
+=== ev_charging_dataset.csv: 64945 rows x 28 columns ===
+  Date_Time                        | str        | miss=  0 | nunique=64945, sample=['2017-01-01 00:00:00', '2017-01-01 01:00:00']
+  Vehicle_ID                       | int64      | miss=  0 | [106.000, 106.000] (mean=106.000)
+  Battery_Capacity_kWh             | float64    | miss=  0 | [30.000, 100.000] (mean=74.726)
+  State_of_Charge_%                | float64    | miss=  0 | [0.099, 89.663] (mean=28.481)
+  Energy_Consumption_Rate_kWh/km   | float64    | miss=  0 | [0.100, 0.300] (mean=0.177)
+  Current_Latitude                 | float64    | miss=  0 | [32.735, 32.818] (mean=32.777)
+  Current_Longitude                | float64    | miss=  0 | [-96.839, -96.757] (mean=-96.797)
+  Destination_Latitude             | float64    | miss=  0 | [32.736, 32.823] (mean=32.777)
+  Destination_Longitude            | float64    | miss=  0 | [-96.838, -96.750] (mean=-96.797)
+  Distance_to_Destination_km       | float64    | miss=  0 | [1.000, 100.000] (mean=14.954)
+  Traffic_Data                     | int64      | miss=  0 | [0.000, 11.000] (mean=1.995)
+  Road_Conditions                  | str        | miss=  0 | nunique=3, sample=['Good', 'Good']
+  Charging_Station_ID              | int64      | miss=  0 | [2.000, 2.000] (mean=2.000)
+  Charging_Rate_kW                 | float64    | miss=  0 | [10.174, 94.065] (mean=50.056)
+  Queue_Time_mins                  | float64    | miss=  0 | [0.000, 53.094] (mean=5.018)
+  Station_Capacity_EV              | int64      | miss=  0 | [1.000, 6.000] (mean=3.700)
+  Time_Spent_Charging_mins         | float64    | miss=  0 | [15.000, 120.000] (mean=60.014)
+  Energy_Drawn_kWh                 | float64    | miss=  0 | [0.000, 75.000] (mean=39.967)
+  Session_Start_Hour               | int64      | miss=  0 | [6.000, 6.000] (mean=6.000)
+  Fleet_Size                       | int64      | miss=  0 | [10.000, 200.000] (mean=38.613)
+  Fleet_Schedule                   | int64      | miss=  0 | [0.000, 1.000] (mean=0.101)
+  Temperature_C                    | float64    | miss=  0 | [0.000, 40.000] (mean=24.654)
+  Wind_Speed_m/s                   | float64    | miss=  0 | [0.000, 15.000] (mean=2.004)
+  Precipitation_mm                 | float64    | miss=  0 | [0.000, 21.263] (mean=2.003)
+  Weekday                          | int64      | miss=  0 | [0.000, 6.000] (mean=2.789)
+  Charging_Preferences             | int64      | miss=  0 | [0.000, 1.000] (mean=0.199)
+  Weather_Conditions               | str        | miss=  0 | nunique=4, sample=['Cloudy', 'Cloudy']
+  Charging_Load_kW                 | float64    | miss=  0 | [0.000, 75.000] (mean=39.985)
+
+=== location_dataset.csv: 31 rows x 4 columns ===
+  S#                               | int64      | miss=  0 | [1.000, 31.000] (mean=16.000)
+  Location                         | str        | miss=  0 | nunique=31, sample=['A', 'B']
+  Type                             | str        | miss=  0 | nunique=6, sample=['City', 'Port']
+  Coordinates                      | str        | miss=  0 | nunique=31, sample=['(0, 0)', '(5, 10)']
+
+=== Key Diagnostics ===
+  EV rows with SOC < 15%: 22.58%
+  Corr(Charging_Load_kW, Traffic_Data): -0.0009
+  Corr(Charging_Load_kW, Temperature_C): -0.0003
+  Corr(Queue_Time_mins, Charging_Load_kW): 0.0101
+  Location types: {'City': 12, 'Port': 5, 'Power Plant': 4, 'Industrial Zone': 4, 'Warehouse': 3, 'Mining Site': 3}
+
+=== Column -> Model Parameter Mapping ===
+  Date_Time                        -> Timestamp -> extract hour-of-day (0-23) for load & queue baselines
+  Battery_Capacity_kWh             -> Vehicle battery size B_k (kWh)
+  State_of_Charge_%                -> Initial battery state of charge soc0_k (converted to 0-1)
+  Energy_Consumption_Rate_kWh/km   -> Vehicle base energy consumption rate cons_k (kWh/km)
+  Charging_Rate_kW                 -> Vehicle max charging power P_k (kW) & station max rate P_station
+  Station_Capacity_EV              -> Number of charging plugs per station plugs_s
+  Charging_Load_kW                 -> Background station load forecast Lhat(s, tau) & std sigma(s, tau)
+  Queue_Time_mins                  -> Baseline station queue waiting time forecast Qhat(s, tau)
+  Traffic_Data                     -> Traffic index -> adjusts driving speed & energy consumption factor
+  Temperature_C                    -> Ambient temperature -> adjusts HVAC energy consumption factor
+  Location                         -> Node name on the 31-location map
+  Type                             -> Node type ('Power Plant' nodes D, M, V, AB host charging stations)
+  Coordinates                      -> 2D '(x, y)' map coordinates -> Euclidean * 1.25 road distance (km)
+
+Saved results/data_audit.json
+
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -u -B /home/tanush/Downloads/EV_FLEET-main/forecasting.py
+Chronological split | 51956 training rows through 2022-12-05 19:00:00 | 12989 holdout rows from 2022-12-05 20:00:00
+Charging_Load_kW | hour_of_day_avg | MAE=8.0674 | RMSE=10.1201
+Charging_Load_kW | ridge | MAE=8.0684 | RMSE=10.1210
+Charging_Load_kW | grad_boost | MAE=8.0740 | RMSE=10.1286
+Queue_Time_mins | hour_of_day_avg | MAE=3.7185 | RMSE=5.0651
+Queue_Time_mins | ridge | MAE=3.7179 | RMSE=5.0648
+Queue_Time_mins | grad_boost | MAE=3.7243 | RMSE=5.0724
+Saved results/forecast_results.json and figures/forecast_comparison.png
+
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -u -B /home/tanush/Downloads/EV_FLEET-main/easy_lp.py
+EASY LP K=100 seed=0 | Optimization terminated successfully. (HiGHS Status 7: Optimal) | objective=26935.733404282953 | 0.070s | fractional vehicles=18
+  rounded  objective=26922.60 served=100 unserved=0 grid=41 plugs=0 valid=False
+  nearest  objective=25557.37 served=100 unserved=0 grid=37 plugs=3 valid=False
+  greedy   objective=37293.12 served=98 unserved=2 grid=0 plugs=0 valid=True
+Saved results/easy_results.json
+
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -u -B /home/tanush/Downloads/EV_FLEET-main/hard_milp.py --time-limit 10.0

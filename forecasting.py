@@ -1,104 +1,88 @@
-"""Forecast Charging_Load_kW and Queue_Time_mins: Hour-of-Day Average vs Ridge vs Gradient Boosting."""
-import json
+"""Chronological load and queue forecast benchmark with calendar-only predictors."""
 import os
+
+from project_io import FIGURES, RESULTS, ROOT, read_ev, write_json
+
+os.environ.setdefault("MPLCONFIGDIR", str(ROOT / ".mplconfig"))
+import matplotlib
+
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import Ridge
 from sklearn.metrics import mean_absolute_error, root_mean_squared_error
-from sklearn.model_selection import train_test_split
+from threadpoolctl import threadpool_limits
 
 
-def evaluate_target(df: pd.DataFrame, features: list[str], target: str, seed: int = 0):
-    X = df[features].to_numpy()
-    y = df[target].to_numpy()
-    hours = df["Hour"].to_numpy()
 
-    X_tr, X_te, y_tr, y_te, h_tr, h_te = train_test_split(
-        X, y, hours, test_size=0.2, random_state=seed
-    )
+def temporal_split(frame):
+    ordered = frame.sort_values("Date_Time", kind="stable")
+    cutoff = ordered["Date_Time"].iloc[int(len(ordered) * 0.8)]
+    train, test = ordered[ordered["Date_Time"] < cutoff], ordered[ordered["Date_Time"] >= cutoff]
+    if train.empty or test.empty:
+        raise ValueError("Forecasting requires distinct training and holdout timestamps")
+    return train, test
 
-    hour_means = pd.Series(y_tr).groupby(h_tr).mean().to_dict()
-    global_mean = float(np.mean(y_tr))
-    pred_hod = np.array([hour_means.get(h, global_mean) for h in h_te])
 
-    ridge = Ridge(alpha=1.0)
-    ridge.fit(X_tr, y_tr)
-    pred_ridge = ridge.predict(X_te)
-
-    gbr = HistGradientBoostingRegressor(max_depth=4, max_iter=100, random_state=seed)
-    gbr.fit(X_tr, y_tr)
-    pred_gbr = gbr.predict(X_te)
-
-    metrics = {}
-    for name, pred in [("hour_of_day_avg", pred_hod), ("ridge", pred_ridge), ("grad_boost", pred_gbr)]:
-        metrics[name] = {
-            "mae": float(mean_absolute_error(y_te, pred)),
-            "rmse": float(root_mean_squared_error(y_te, pred)),
-        }
-    return metrics, hour_means
+def evaluate_target(train, test, features, target, seed=0):
+    hour_means = train.groupby("Hour")[target].mean()
+    predictions = {"hour_of_day_avg": test["Hour"].map(hour_means).fillna(train[target].mean())}
+    models = {"ridge": Ridge(alpha=1.0),
+              "grad_boost": HistGradientBoostingRegressor(max_depth=4, max_iter=100,
+                                                           early_stopping=False, random_state=seed)}
+    with threadpool_limits(limits=1):
+        for name, model in models.items():
+            predictions[name] = model.fit(train[features], train[target]).predict(test[features])
+    return {name: {"mae": float(mean_absolute_error(test[target], values)),
+                   "rmse": float(root_mean_squared_error(test[target], values))}
+            for name, values in predictions.items()}
 
 
 def main():
-    os.makedirs("results", exist_ok=True)
-    os.makedirs("figures", exist_ok=True)
-
-    ev = pd.read_csv("ev_charging_dataset.csv")
-    ev["Hour"] = pd.to_datetime(ev["Date_Time"]).dt.hour
-    ev["Sin_Hour"] = np.sin(2 * np.pi * ev["Hour"] / 24.0)
-    ev["Cos_Hour"] = np.cos(2 * np.pi * ev["Hour"] / 24.0)
-
-    features = ["Sin_Hour", "Cos_Hour", "Traffic_Data", "Temperature_C", "Fleet_Size", "Station_Capacity_EV"]
-
-    load_metrics, _ = evaluate_target(ev, features, "Charging_Load_kW")
-    queue_metrics, _ = evaluate_target(ev, features, "Queue_Time_mins")
-
-    print("=== Forecasting Results (20% Holdout Test Set) ===")
-    for target_name, m in [("Charging_Load_kW", load_metrics), ("Queue_Time_mins", queue_metrics)]:
-        print(f"\nTarget: {target_name}")
-        for model_name, vals in m.items():
-            print(f"  {model_name:18s} | MAE = {vals['mae']:.4f} | RMSE = {vals['rmse']:.4f}")
-
+    ev = read_ev()
+    ev["Date_Time"] = pd.to_datetime(ev["Date_Time"])
+    ev["Hour"] = ev["Date_Time"].dt.hour
+    for label, values, period in [("hour", ev["Hour"], 24), ("weekday", ev["Date_Time"].dt.day_of_week, 7),
+                                  ("season", ev["Date_Time"].dt.day_of_year - 1, 365.2425)]:
+        ev[f"sin_{label}"] = np.sin(2 * np.pi * values / period)
+        ev[f"cos_{label}"] = np.cos(2 * np.pi * values / period)
+    features = [c for c in ev if c.startswith(("sin_", "cos_"))]
+    train, test = temporal_split(ev)
+    out = {"split": dict(train_rows=len(train), test_rows=len(test), train_end=str(train["Date_Time"].max()),
+                         test_start=str(test["Date_Time"].min()), test_end=str(test["Date_Time"].max()),
+                         features=features)}
+    print(f"Chronological split | {len(train)} training rows through {out['split']['train_end']} "
+          f"| {len(test)} holdout rows from {out['split']['test_start']}")
+    targets = [("Charging_Load_kW", "Load (kW)"), ("Queue_Time_mins", "Queue (min)")]
+    fig, axes = plt.subplots(1, 3, figsize=(14, 4.5))
     hours = np.arange(24)
-    load_mean_hr = ev.groupby("Hour")["Charging_Load_kW"].mean().reindex(hours).to_numpy()
-    load_std_hr = ev.groupby("Hour")["Charging_Load_kW"].std().reindex(hours).to_numpy()
-    queue_mean_hr = ev.groupby("Hour")["Queue_Time_mins"].mean().reindex(hours).to_numpy()
-
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
-    axes[0].plot(hours, load_mean_hr, marker="o", color="#1f77b4", label="Hourly Mean Load (kW)")
-    axes[0].fill_between(hours, load_mean_hr - load_std_hr, load_mean_hr + load_std_hr,
-                         alpha=0.2, color="#1f77b4", label="±1 Std Dev (uncertainty)")
-    axes[0].set_title("Hourly Background Load Profile (Flat Signal, High Spread)")
-    axes[0].set_xlabel("Hour of Day")
-    axes[0].set_ylabel("Charging Load (kW)")
-    axes[0].grid(alpha=0.3)
+    series = train.groupby("Hour")["Charging_Load_kW"]
+    load_mean, spread = series.mean().reindex(hours), series.std().reindex(hours)
+    axes[0].plot(hours, load_mean, label="Hourly mean")
+    axes[0].fill_between(hours, load_mean - spread, load_mean + spread, alpha=0.2, label="±1 SD")
+    axes[0].set(xlabel="Hour of day", ylabel="Load (kW)", title="Training load profile")
     axes[0].legend()
-
-    models = ["Hour Avg", "Ridge", "GradBoost"]
-    maes = [load_metrics["hour_of_day_avg"]["mae"], load_metrics["ridge"]["mae"], load_metrics["grad_boost"]["mae"]]
-    bars = axes[1].bar(models, maes, color=["#2ca02c", "#ff7f0e", "#9467bd"], width=0.5)
-    axes[1].set_title("Charging Load Forecast Test MAE (kW)")
-    axes[1].set_ylabel("Mean Absolute Error (kW)")
-    axes[1].set_ylim(0, max(maes) * 1.25)
-    for b, v in zip(bars, maes):
-        axes[1].text(b.get_x() + b.get_width() / 2, v + 0.2, f"{v:.2f}", ha="center", fontweight="bold")
-    axes[1].grid(axis="y", alpha=0.3)
-
-    plt.tight_layout()
-    plt.savefig("figures/forecast_comparison.png", dpi=200)
-    plt.close()
-
-    out = {
-        "Charging_Load_kW": load_metrics,
-        "Queue_Time_mins": queue_metrics,
-        "hourly_load_mean": load_mean_hr.tolist(),
-        "hourly_load_std": load_std_hr.tolist(),
-        "hourly_queue_mean": queue_mean_hr.tolist(),
-    }
-    with open("results/forecast_results.json", "w") as f:
-        json.dump(out, f, indent=2)
-    print("\nSaved results/forecast_results.json and figures/forecast_comparison.png")
+    for (target, label), ax in zip(targets, axes[1:]):
+        metrics = out[target] = evaluate_target(train, test, features, target)
+        for name, values in metrics.items():
+            print(f"{target} | {name} | MAE={values['mae']:.4f} | RMSE={values['rmse']:.4f}")
+        bars = ax.bar(["Hour average", "Ridge", "Boosting"], [m["mae"] for m in metrics.values()])
+        ax.bar_label(bars, fmt="%.3f", padding=3)
+        ax.set(ylabel=f"MAE · {label}", title="Chronological holdout")
+        ax.margins(y=0.15)
+    for ax in axes:
+        ax.grid(axis="y", alpha=0.25)
+    out["hourly_load_mean"] = load_mean.tolist()
+    out["hourly_load_std"] = spread.tolist()
+    out["hourly_queue_mean"] = train.groupby("Hour")["Queue_Time_mins"].mean().reindex(hours).tolist()
+    FIGURES.mkdir(exist_ok=True)
+    fig.tight_layout()
+    fig.savefig(FIGURES / "forecast_comparison.png", dpi=180)
+    plt.close(fig)
+    write_json(RESULTS / "forecast_results.json", out)
+    print("Saved results/forecast_results.json and figures/forecast_comparison.png")
 
 
 if __name__ == "__main__":

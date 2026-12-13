@@ -1,196 +1,111 @@
-"""
-Hard Problem (MILP) using SciPy HiGHS MILP solver (`scipy.optimize.milp`):
-Adds (1) binary decisions x_o in {0,1}, (2) integer plug capacity C2,
-(3) piecewise-linear charging taper above 65% SOC, (4) utilization-dependent queue delay,
-(5) kappa=10% energy safety margin, and (6) z=1.64 robust grid margin.
-"""
+"""HARD MILP with binary assignments, plug limits, taper and safety margins."""
 import argparse
-import json
-import os
 import time
+
 import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
-from easy_lp import (
-    DEFAULT_WEIGHTS,
-    build_options,
-    evaluate_plan,
-    load_data,
-    make_scenario,
-)
+from scipy.sparse import vstack
+
+from easy_lp import TOL, add_weight_args, build_options, checked_weights, evaluate_plan, load_data, make_scenario, weights_from_args
+from model_matrix import by_vehicle, instance
+from project_io import RESULTS, write_json
+
+HARD_KAPPA = 0.10
+HARD_Z = 1.64
+HARD_QUEUE_SLOPE = 10.0
 
 
-def solve_hard_milp(
-    sc,
-    options,
-    weights=None,
-    use_plugs=True,
-    z=1.64,
-    queue_cong_slope=10.0,
-    time_limit=60,
-):
-    if weights is None:
-        weights = DEFAULT_WEIGHTS
-    K, S, H_slots = sc["K"], sc["S"], sc["H"]
+def finite_or_none(value):
+    return float(value) if value is not None and np.isfinite(value) else None
+
+
+def solve_hard_milp(sc, options, weights=None, use_plugs=True, z=HARD_Z,
+                    queue_cong_slope=HARD_QUEUE_SLOPE, time_limit=60):
+    weights = checked_weights(weights)
+    if not np.isfinite(time_limit) or time_limit <= 0:
+        raise ValueError("MILP time limit must be positive and finite")
     n = len(options)
-    use_q = queue_cong_slope > 0
-    n_q = S * H_slots if use_q else 0
-    n_vars = n + S + n_q
-
-    # Variables: [x_0..x_{n-1}, peak_0..peak_{S-1}, q_{s,tau}...]
-    c = np.zeros(n_vars, dtype=float)
-    c[:n] = [o["cost"] for o in options]
-    c[n:n + S] = weights["w_peak"]
-    if use_q:
-        c[n + S:] = weights["w_wait"]
-
-    integrality = np.zeros(n_vars, dtype=int)
-    integrality[:n] = 1  # x_o are binary
-
-    lb = np.zeros(n_vars, dtype=float)
-    ub = np.full(n_vars, np.inf, dtype=float)
-    ub[:n] = 1.0
-
-    # Index options by vehicle and by (station, slot)
-    veh_opts = [[] for _ in range(K)]
-    slot_opts = [[[] for _ in range(H_slots)] for _ in range(S)]
-    for i, o in enumerate(options):
-        veh_opts[o["vehicle"]].append(i)
-        if o["kind"] == "station":
-            s = o["station"]
-            for tau in range(o["start"], o["start"] + o["slots"]):
-                slot_opts[s][tau].append(i)
-
-    rows_A = []
-    rows_lb = []
-    rows_ub = []
-
-    # (C1) Every vehicle served exactly once
-    A_c1 = np.zeros((K, n_vars), dtype=float)
-    for k in range(K):
-        A_c1[k, veh_opts[k]] = 1.0
-    rows_A.append(A_c1)
-    rows_lb.append(np.ones(K))
-    rows_ub.append(np.ones(K))
-
-    # (C3) Robust grid limit & (C4) Peak load
-    A_grid = np.zeros((S * H_slots, n_vars), dtype=float)
-    b_grid = np.zeros(S * H_slots, dtype=float)
-    A_peak = np.zeros((S * H_slots, n_vars), dtype=float)
-    b_peak = np.zeros(S * H_slots, dtype=float)
-
-    for s in range(S):
-        for tau in range(H_slots):
-            r = s * H_slots + tau
-            active = slot_opts[s][tau]
-            if active:
-                pows = [options[i]["power"] for i in active]
-                A_grid[r, active] = pows
-                A_peak[r, active] = pows
-            b_grid[r] = max(0.0, float(sc["G"][s] - sc["Lhat"][s, tau] - z * sc["Sigma"][s, tau]))
-            A_peak[r, n + s] = -1.0
-            b_peak[r] = -float(sc["Lhat"][s, tau])
-
-    rows_A.extend([A_grid, A_peak])
-    rows_lb.extend([np.full(S * H_slots, -np.inf), np.full(S * H_slots, -np.inf)])
-    rows_ub.extend([b_grid, b_peak])
-
-    # (C2) Plug capacity
-    if use_plugs:
-        A_plug = np.zeros((S * H_slots, n_vars), dtype=float)
-        b_plug = np.zeros(S * H_slots, dtype=float)
-        for s in range(S):
-            for tau in range(H_slots):
-                r = s * H_slots + tau
-                active = slot_opts[s][tau]
-                if active:
-                    A_plug[r, active] = 1.0
-                b_plug[r] = float(sc["plugs"][s])
-        rows_A.append(A_plug)
-        rows_lb.append(np.full(S * H_slots, -np.inf))
-        rows_ub.append(b_plug)
-
-    # Utilization-dependent queue congestion: slope * sum(x_i) - q_{s,tau} <= slope
-    if use_q:
-        A_q = np.zeros((S * H_slots, n_vars), dtype=float)
-        b_q = np.full(S * H_slots, float(queue_cong_slope), dtype=float)
-        for s in range(S):
-            for tau in range(H_slots):
-                r = s * H_slots + tau
-                active = slot_opts[s][tau]
-                if active:
-                    A_q[r, active] = float(queue_cong_slope)
-                A_q[r, n + S + r] = -1.0
-        rows_A.append(A_q)
-        rows_lb.append(np.full(S * H_slots, -np.inf))
-        rows_ub.append(b_q)
-
-    A_all = np.vstack(rows_A)
-    lb_all = np.concatenate(rows_lb)
-    ub_all = np.concatenate(rows_ub)
-
+    c, aeq, aub, bub = instance(sc, options, weights, plugs=use_plugs, z=z, congestion=queue_cong_slope)
+    upper = np.r_[np.ones(n), np.full(len(c) - n, np.inf)]
+    integrality = np.r_[np.ones(n, dtype=int), np.zeros(len(c) - n, dtype=int)]
+    targets = np.ones(sc["K"])
+    constraint = LinearConstraint(vstack((aeq, aub), format="csc"),
+                                  np.r_[targets, np.full(len(bub), -np.inf)], np.r_[targets, bub])
     t0 = time.perf_counter()
-    res = milp(
-        c=c,
-        integrality=integrality,
-        bounds=Bounds(lb, ub),
-        constraints=LinearConstraint(A_all, lb_all, ub_all),
-        options={"time_limit": float(time_limit)},
-    )
+    res = milp(c, integrality=integrality, bounds=Bounds(np.zeros(len(c)), upper),
+               constraints=constraint, options={"time_limit": float(time_limit), "mip_rel_gap": 0.0})
     runtime = time.perf_counter() - t0
+    out = dict(status={0: "Optimal", 1: "Limit reached", 2: "Infeasible", 3: "Unbounded"}.get(res.status, "Solver error"),
+               status_code=int(res.status), message=res.message, optimal=bool(res.status == 0),
+               has_incumbent=res.x is not None, solver_objective=finite_or_none(res.fun),
+               incumbent_objective=None, incumbent_gap=None, auxiliary_objective_slack=None,
+               dual_bound=finite_or_none(getattr(res, "mip_dual_bound", None)),
+               mip_gap=finite_or_none(getattr(res, "mip_gap", None)),
+               node_count=finite_or_none(getattr(res, "mip_node_count", None)), runtime_sec=runtime,
+               n_options=n, chosen_indices=None, x=None, integrality_error=None, eval=None)
+    if res.x is not None:
+        x = res.x[:n]
+        error = float(np.max(np.abs(x - np.rint(x))))
+        if not np.isfinite(x).all() or error > TOL or np.any((x < -TOL) | (x > 1 + TOL)):
+            raise RuntimeError(f"Invalid binary incumbent from HiGHS, integrality error {error}")
+        groups = by_vehicle(sc["K"], options)
+        if any(abs(x[group].sum() - 1) > TOL for group in groups):
+            raise RuntimeError("HiGHS incumbent violates vehicle assignment")
+        chosen = [max(group, key=x.__getitem__) for group in groups]
+        e = evaluate_plan(sc, options, chosen, weights, z, check_plugs=use_plugs,
+                          queue_cong_slope=queue_cong_slope)
+        if (not e["valid"] or not np.isfinite(res.x).all() or np.any(res.x < -TOL)
+                or np.any(aub @ res.x > bub + TOL)
+                or not np.isclose(c @ res.x, res.fun, rtol=1e-9, atol=1e-4)):
+            raise RuntimeError(f"HiGHS incumbent failed feasibility or raw objective checks: {res.message}")
+        # A time-limited incumbent can leave the peak or queue epigraph above its minimum.
+        # Tightening them keeps the same binary schedule feasible and improves its upper bound.
+        objective = e["objective"]
+        if objective > res.fun + 1e-4 or (out["optimal"] and abs(res.fun - objective) > 1e-4):
+            raise RuntimeError("HiGHS objective is inconsistent with the independently evaluated schedule")
+        bound = out["dual_bound"]
+        gap = (max(0.0, objective - bound) / abs(objective) if objective else 0.0) if bound is not None else None
+        out.update(chosen_indices=chosen, x=x.tolist(), integrality_error=error, eval=e,
+                   incumbent_objective=objective, incumbent_gap=gap, auxiliary_objective_slack=float(res.fun - objective))
+    return out
 
-    status = "Optimal" if res.success else res.message
-    if res.x is None:
-        raise RuntimeError(f"MILP failed: {res.message}")
 
-    x_val = res.x[:n]
-    chosen = [max(veh_opts[k], key=lambda i: x_val[i]) for k in range(K)]
-    obj_val = float(res.fun)
-    q_extra = float(np.sum(res.x[n + S:])) if use_q else 0.0
-
-    eval_res = evaluate_plan(sc, options, chosen, weights=weights, z=z)
-    eval_res["objective_with_queue_cong"] = float(eval_res["objective"] + weights["w_wait"] * q_extra)
-    eval_res["queue_cong_minutes"] = q_extra
-
-    return {
-        "status": status,
-        "solver_objective": obj_val,
-        "runtime_sec": float(runtime),
-        "n_options": n,
-        "chosen_indices": chosen,
-        "eval": eval_res,
-    }
+def print_milp(label, result):
+    e = result["eval"]
+    print(f"{label} | {result['status']} | incumbent={result['incumbent_objective']} "
+          f"| raw solver objective={result['solver_objective']} | bound={result['dual_bound']} "
+          f"| solver gap={result['mip_gap']} | incumbent gap={result['incumbent_gap']} | {result['runtime_sec']:.3f}s")
+    if e:
+        print(f"  served={e['served']} unserved={e['unserved']} grid={e['grid_overloads']} "
+              f"plugs={e['plug_overloads']} valid={e['valid']}")
+    else:
+        print(f"  {result['message']}")
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--K", type=int, default=100)
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--time-limit", type=int, default=60)
+    parser.add_argument("--time-limit", type=float, default=60)
+    add_weight_args(parser)
     args = parser.parse_args()
+    data = load_data()
+    weights = weights_from_args(args)
 
-    os.makedirs("results", exist_ok=True)
-    ev, loc, xy, stations, load_hr, std_hr, queue_hr = load_data()
+    def run(k):
+        sc = make_scenario(*data, K=k, seed=args.seed)
+        options = build_options(sc, weights, kappa=HARD_KAPPA, use_taper=True)
+        result = solve_hard_milp(sc, options, weights, time_limit=args.time_limit)
+        print_milp(f"HARD MILP K={k} seed={args.seed}", result)
+        return result
 
-    sc = make_scenario(ev, loc, xy, stations, load_hr, std_hr, queue_hr, K=args.K, seed=args.seed)
-    opts_hard = build_options(sc, weights=DEFAULT_WEIGHTS, kappa=0.10, use_taper=True)
-    res_full = solve_hard_milp(sc, opts_hard, weights=DEFAULT_WEIGHTS, use_plugs=True, z=1.64,
-                               queue_cong_slope=10.0, time_limit=args.time_limit)
-
-    sc_20 = make_scenario(ev, loc, xy, stations, load_hr, std_hr, queue_hr, K=20, seed=args.seed)
-    opts_20 = build_options(sc_20, weights=DEFAULT_WEIGHTS, kappa=0.10, use_taper=True)
-    res_20 = solve_hard_milp(sc_20, opts_20, weights=DEFAULT_WEIGHTS, use_plugs=True, z=1.64,
-                             queue_cong_slope=10.0, time_limit=args.time_limit)
-
-    print(f"Hard MILP (K={args.K}): status={res_full['status']}, obj={res_full['solver_objective']:.2f}, "
-          f"time={res_full['runtime_sec']:.2f}s, valid={res_full['eval']['valid']}")
-    print(f"Hard MILP (K=20) : status={res_20['status']}, obj={res_20['solver_objective']:.2f}, "
-          f"time={res_20['runtime_sec']:.2f}s, valid={res_20['eval']['valid']}")
-
-    out = {"full": res_full, "small_K20": res_20, "K": args.K, "seed": args.seed}
-    with open("results/hard_results.json", "w") as f:
-        json.dump(out, f, indent=2)
+    full = run(args.K)
+    small = full if args.K == 20 else run(20)
+    write_json(RESULTS / "hard_results.json", dict(full=full, small_K20=small, K=args.K,
+                                                   seed=args.seed, weights=weights, time_limit=args.time_limit))
     print("Saved results/hard_results.json")
+    return int(any(r["status_code"] not in (0, 1, 2) for r in (full, small)))
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

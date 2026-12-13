@@ -1,0 +1,11 @@
+Parameters {"K": 20, "grid": 1.0, "iterations": 1500, "seed": 0, "tariff": 1.0, "time_limit": 10.0, "weights": {"w_energy": 1.0, "w_fail": 5000.0, "w_peak": 0.2, "w_time": 1.0, "w_wait": 2.0}}
+easy_lp          | Optimal | objective=5599.014122121982 bound=None gap=None raw=None | 0.0164s | served=20 unserved=0 grid=0 plugs=0 | verified=True
+nearest          | Rule | objective=5342.284219873091 bound=None gap=None raw=None | 0.0005s | served=20 unserved=0 grid=6 plugs=0 | verified=False
+greedy           | Rule | objective=5737.919033536152 bound=None gap=None raw=None | 0.0136s | served=20 unserved=0 grid=0 plugs=0 | verified=True
+rounded          | Rule | objective=5584.039748144171 bound=None gap=None raw=None | 0.0000s | served=20 unserved=0 grid=6 plugs=0 | verified=False
+hard_relaxation  | Optimal | objective=6587.754923346116 bound=None gap=None raw=None | 0.0303s | served=20 unserved=0 grid=0 plugs=0 | verified=True
+hard_milp        | Optimal | objective=6717.822161992558 bound=6717.822161992559 gap=0.0 raw=6717.822161992559 | 0.1990s | served=20 unserved=0 grid=0 plugs=0 | verified=True
+heuristic        | Heuristic SA | objective=6777.822161992558 bound=None gap=None raw=None | 0.2414s | served=20 unserved=0 grid=0 plugs=0 | verified=True
+Price of Realism {'incumbent_abs': 1118.808039870576, 'incumbent_pct': 19.982232862212477, 'lower_pct': 19.982232862212495, 'upper_pct': 19.982232862212477, 'exact': True}
+Unexpected verification failures []
+Saved /home/tanush/Downloads/EV_FLEET-main/sample_results/fleet_20/results.json

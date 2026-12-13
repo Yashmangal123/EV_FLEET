@@ -1,0 +1,17 @@
+Creator:         Impress
+Producer:        LibreOffice 24.2
+CreationDate:    Sun Dec 13 16:23:56 2026 IST
+Custom Metadata: no
+Metadata Stream: no
+Tagged:          yes
+UserProperties:  no
+Suspects:        no
+Form:            none
+JavaScript:      no
+Pages:           11
+Encrypted:       no
+Page size:       720 x 540 pts
+Page rot:        0
+File size:       631215 bytes
+Optimized:       no
+PDF version:     1.7

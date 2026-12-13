@@ -1,0 +1,14 @@
+Parameters {"K": 100, "grid": 1.0, "iterations": 1500, "seed": 0, "tariff": 1.0, "time_limit": 10.0, "weights": {"w_energy": 1.0, "w_fail": 5000.0, "w_peak": 0.2, "w_time": 1.0, "w_wait": 2.0}}
++ Binary | Optimal | incumbent=28032.464400907505 | raw solver objective=28032.464400907505 | bound=28032.464400907505 | solver gap=0.0 | incumbent gap=0.0 | 4.868s
+  served=100 unserved=0 grid=0 plugs=0 valid=True
++ Plugs | Optimal | incumbent=28032.464400907505 | raw solver objective=28032.464400907502 | bound=28032.464400907502 | solver gap=0.0 | incumbent gap=1.297773451189664e-16 | 6.497s
+  served=100 unserved=0 grid=0 plugs=0 valid=True
++ Taper | Limit reached | incumbent=32478.25236775163 | raw solver objective=32478.25236775163 | bound=32040.198281462457 | solver gap=0.013487612613175137 | incumbent gap=0.013487612613175137 | 10.042s
+  served=99 unserved=1 grid=0 plugs=0 valid=True
++ Congestion | Limit reached | incumbent=33765.2572606856 | raw solver objective=33765.25726068559 | bound=33276.56999674606 | solver gap=0.014473079833706177 | incumbent gap=0.014473079833706388 | 10.054s
+  served=99 unserved=1 grid=0 plugs=0 valid=True
++ Energy margin | Limit reached | incumbent=41640.696645642674 | raw solver objective=41640.696645642674 | bound=41382.125611244905 | solver gap=0.006209575132668367 | incumbent gap=0.006209575132668367 | 10.048s
+  served=98 unserved=2 grid=0 plugs=0 valid=True
++ Robust grid (HARD) | Limit reached | incumbent=62666.484392779574 | raw solver objective=62710.48439277957 | bound=54684.6762456547 | solver gap=0.12798191920917384 | incumbent gap=0.1273696494141378 | 10.057s
+  served=93 unserved=7 grid=0 plugs=0 valid=True
+Saved /home/tanush/Downloads/EV_FLEET-main/sample_results/price_of_realism/results.json

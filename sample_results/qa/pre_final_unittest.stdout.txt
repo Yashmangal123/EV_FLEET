@@ -1,0 +1,4 @@
+Test server started at http://127.0.0.1:42023 from a different working directory
+POST {'K': 20, 'seed': 0} -> Optimal, objective=6717.822161992558, bound=6717.822161992559, gap=0.0
+POST {'K': 12, 'seed': 17, 'grid_mult': 1.25, 'w_wait': 4, 'w_peak': 0} -> Optimal, objective=8814.397460003218, bound=8814.397460003218, gap=0.0
+Test HTTP server stopped (return code -15)

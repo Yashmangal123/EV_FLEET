@@ -1,0 +1,5 @@
+HARD MILP K=100 seed=0 | Limit reached | incumbent=62666.484392779574 | raw solver objective=62710.48439277957 | bound=54684.6762456547 | solver gap=0.12798191920917384 | incumbent gap=0.1273696494141378 | 10.061s
+  served=93 unserved=7 grid=0 plugs=0 valid=True
+HARD MILP K=20 seed=0 | Optimal | incumbent=6717.822161992558 | raw solver objective=6717.822161992559 | bound=6717.822161992559 | solver gap=0.0 | incumbent gap=0.0 | 0.204s
+  served=20 unserved=0 grid=0 plugs=0 valid=True
+Saved results/hard_results.json

@@ -1,0 +1,1 @@
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -B -u run_all.py --time-limit 10.0

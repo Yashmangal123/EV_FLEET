@@ -1,0 +1,16 @@
+{
+  "command": [
+    "/home/tanush/Downloads/EV_FLEET-main/.venv/bin/python",
+    "-B",
+    "-u",
+    "/home/tanush/Downloads/EV_FLEET-main/easy_lp_short.py",
+    "--K",
+    "20",
+    "--seed",
+    "17"
+  ],
+  "shell_command": "/home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -B -u /home/tanush/Downloads/EV_FLEET-main/easy_lp_short.py --K 20 --seed 17",
+  "cwd": "/tmp",
+  "elapsed_sec": 1.5857528369997453,
+  "exit_status": 0
+}

@@ -1,0 +1,47 @@
+test_html_and_png_endpoints (test_http.HttpTests.test_html_and_png_endpoints) ... 127.0.0.1 - - [13/Dec/2026 16:21:31] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 16:21:31] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 16:21:31] "GET /figures/algorithm_comparison.png HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 16:21:31] "GET /figures/decision_breakdown.png HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 16:21:31] "GET /figures/forecast_comparison.png HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 16:21:31] "GET /figures/grid_sensitivity.png HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 16:21:31] "GET /figures/network_map.png HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 16:21:31] "GET /figures/pareto_curve.png HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 16:21:31] "GET /figures/price_of_realism.png HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 16:21:31] "GET /figures/runtime_vs_k.png HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 16:21:31] "GET /figures/station_load_vs_grid.png HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 16:21:31] code 404, message Not Found
+127.0.0.1 - - [13/Dec/2026 16:21:31] "GET /figures/missing.png HTTP/1.1" 404 -
+127.0.0.1 - - [13/Dec/2026 16:21:31] code 404, message Not Found
+127.0.0.1 - - [13/Dec/2026 16:21:31] "GET /missing HTTP/1.1" 404 -
+127.0.0.1 - - [13/Dec/2026 16:21:31] code 404, message Not Found
+127.0.0.1 - - [13/Dec/2026 16:21:31] "POST /missing HTTP/1.1" 404 -
+ok
+test_infeasible_request_reports_no_incumbent (test_http.HttpTests.test_infeasible_request_reports_no_incumbent) ... 127.0.0.1 - - [13/Dec/2026 16:21:32] "POST /api/run HTTP/1.1" 200 -
+ok
+test_invalid_payloads (test_http.HttpTests.test_invalid_payloads) ... 127.0.0.1 - - [13/Dec/2026 16:21:32] "POST /api/run HTTP/1.1" 400 -
+127.0.0.1 - - [13/Dec/2026 16:21:32] "POST /api/run HTTP/1.1" 400 -
+127.0.0.1 - - [13/Dec/2026 16:21:32] "POST /api/run HTTP/1.1" 400 -
+127.0.0.1 - - [13/Dec/2026 16:21:32] "POST /api/run HTTP/1.1" 400 -
+127.0.0.1 - - [13/Dec/2026 16:21:32] "POST /api/run HTTP/1.1" 400 -
+127.0.0.1 - - [13/Dec/2026 16:21:32] "POST /api/run HTTP/1.1" 400 -
+127.0.0.1 - - [13/Dec/2026 16:21:32] "POST /api/run HTTP/1.1" 400 -
+ok
+test_nominal_and_weighted_requests (test_http.HttpTests.test_nominal_and_weighted_requests) ... 127.0.0.1 - - [13/Dec/2026 16:21:32] "POST /api/run HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 16:21:33] "POST /api/run HTTP/1.1" 200 -
+ok
+test_dataset_branches_and_divergence (test_models.ModelTests.test_dataset_branches_and_divergence) ... ok
+test_pareto_marks_dominated_but_preserves_ties_and_tradeoffs (test_models.ModelTests.test_pareto_marks_dominated_but_preserves_ties_and_tradeoffs) ... ok
+test_sampling_is_independent_of_grid_and_fleet_size (test_models.ModelTests.test_sampling_is_independent_of_grid_and_fleet_size) ... ok
+test_shadow_price_via_headroom_perturbation (test_models.ModelTests.test_shadow_price_via_headroom_perturbation) ... ok
+test_signed_background_grid_constraint (test_models.ModelTests.test_signed_background_grid_constraint) ... ok
+test_taper_integrates_bulk_crossing_and_partial_final_slot (test_models.ModelTests.test_taper_integrates_bulk_crossing_and_partial_final_slot) ... ok
+test_temporal_split_keeps_equal_timestamps_together (test_models.ModelTests.test_temporal_split_keeps_equal_timestamps_together) ... ok
+test_time_limit_keeps_raw_gap_and_checks_canonical_incumbent (test_models.ModelTests.test_time_limit_keeps_raw_gap_and_checks_canonical_incumbent) ... ok
+test_timeout_without_candidate (test_models.ModelTests.test_timeout_without_candidate) ... ok
+test_verifier_rejects_duplicate_fractional_binaries (test_models.ModelTests.test_verifier_rejects_duplicate_fractional_binaries) ... ok
+test_zero_peak_price_keeps_feasibility (test_models.ModelTests.test_zero_peak_price_keeps_feasibility) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 2.381s
+
+OK

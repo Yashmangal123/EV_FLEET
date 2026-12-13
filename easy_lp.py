@@ -1,39 +1,62 @@
-"""
-Easy Problem (Linear Program) + Baselines + Scenario/Option Builders.
-Reuses and cleans up easy_lp_short.py with CLI args, integrality reporting,
-rounding check, shadow prices, baselines (nearest, greedy), and JSON export.
-"""
+"""Scenario generation, nominal option enumeration, EASY LP and baselines."""
 import argparse
-import json
 import math
-import os
 import time
+
 import numpy as np
 import pandas as pd
 from scipy.optimize import linprog
 
-H = 64                       # [CHOICE] 64 slots of 15 min (08:00 -> 24:00)
-START_HOUR = 8               # [CHOICE] slot 0 = 08:00
-SLOT_H = 0.25                # [CHOICE] 15 min = 0.25 hour
-SOC_MIN = 0.15               # [RULE] battery SOC never below 15%
-SOC_TARGET = 0.80            # [RULE] charge up to 80%
-ROAD_FACTOR = 1.25           # [ASSUMED] road distance = 1.25 * Euclidean
-MAX_WAIT_SLOTS = 8           # [ASSUMED] max deliberate delay = 2 hours (8 slots)
-LEVELS = [1.0, 0.5, 0.33]    # [CHOICE] full, half, one-third charging power
-GRID_SHARE = 0.4             # [ASSUMED] grid feeds 40% of plugs at mean rate above Lhat
+from model_matrix import by_vehicle, grid_headroom, instance
+from project_io import EV_FILE, LOCATION_FILE, RESULTS, read_ev, write_json
+
+H = 64
+START_HOUR = 8
+SLOT_H = 0.25
+SLOT_MIN = SLOT_H * 60
+SOC_MIN = 0.15
+SOC_TARGET = 0.80
+SOC_KNEE = 0.65
+TAPER_RATE = 0.60
+ROAD_FACTOR = 1.25
+MAX_WAIT_SLOTS = 8
+LEVELS = (1.0, 0.5, 0.33)
+GRID_SHARE = 0.4
 DEFAULT_WEIGHTS = dict(w_time=1.0, w_wait=2.0, w_energy=1.0, w_peak=0.2, w_fail=5000.0)
+TOL = 1e-6
 
 
-def load_data(ev_path="ev_charging_dataset.csv", loc_path="location_dataset.csv"):
-    ev = pd.read_csv(ev_path)
+def checked_weights(weights):
+    weights = DEFAULT_WEIGHTS if weights is None else weights
+    if any(not math.isfinite(weights[name]) or weights[name] < 0 for name in DEFAULT_WEIGHTS):
+        raise ValueError("Objective weights must be finite and nonnegative")
+    return weights
+
+
+def add_weight_args(parser):
+    for name in ("time", "wait", "energy", "peak"):
+        parser.add_argument(f"--w-{name}", type=float, default=DEFAULT_WEIGHTS[f"w_{name}"])
+
+
+def weights_from_args(args):
+    return checked_weights({name: getattr(args, name, default) for name, default in DEFAULT_WEIGHTS.items()})
+
+
+def load_data(ev_path=EV_FILE, loc_path=LOCATION_FILE):
+    ev = read_ev(ev_path)
     loc = pd.read_csv(loc_path)
     xy = loc["Coordinates"].str.strip("()").str.split(",", expand=True).astype(float).to_numpy()
     stations = loc.index[loc["Type"] == "Power Plant"].tolist()
     hour = pd.to_datetime(ev["Date_Time"]).dt.hour
-    load_by_hour = ev.groupby(hour)["Charging_Load_kW"].mean().reindex(range(24)).to_numpy()
-    std_by_hour = ev.groupby(hour)["Charging_Load_kW"].std().reindex(range(24)).to_numpy()
-    queue_by_hour = ev.groupby(hour)["Queue_Time_mins"].mean().reindex(range(24)).to_numpy()
-    return ev, loc, xy, stations, load_by_hour, std_by_hour, queue_by_hour
+    grouped = ev.groupby(hour)
+    load = grouped["Charging_Load_kW"].mean().reindex(range(24))
+    spread = grouped["Charging_Load_kW"].std().reindex(range(24))
+    queue = grouped["Queue_Time_mins"].mean().reindex(range(24))
+    if not stations or len(loc) < 2 or xy.shape != (len(loc), 2) or not np.isfinite(xy).all():
+        raise ValueError("The map requires finite coordinate pairs and at least one charging station")
+    if any(not np.isfinite(profile).all() or (profile < 0).any() for profile in (load, spread, queue)):
+        raise ValueError("Finite nonnegative load, spread and queue statistics are required for each hour")
+    return ev, loc, xy, stations, load.to_numpy(), spread.to_numpy(), queue.to_numpy()
 
 
 def road_dist(a, b):
@@ -42,375 +65,263 @@ def road_dist(a, b):
 
 def make_scenario(ev, loc, xy, stations, load_by_hour, std_by_hour, queue_by_hour,
                   K=100, seed=0, grid_mult=1.0, tariff_mult=1.0):
+    if K < 1 or seed < 0:
+        raise ValueError("Fleet size must be positive and seed nonnegative")
+    if not all(math.isfinite(x) and x >= 0 for x in (grid_mult, tariff_mult)):
+        raise ValueError("Grid and tariff multipliers must be finite and nonnegative")
     rng = np.random.default_rng(seed)
-    S = len(stations)
-    st_xy = xy[stations]
-
-    speed = 55.0 / (1.0 + 0.06 * float(ev["Traffic_Data"].mean()))
-    factor = (1.0 + 0.03 * float(ev["Traffic_Data"].mean())) * (
-        1.0 + 0.005 * abs(float(ev["Temperature_C"].mean()) - 22.0)
-    )
-
+    traffic = float(ev["Traffic_Data"].mean())
+    speed = 55.0 / (1.0 + 0.06 * traffic)
+    factor = (1.0 + 0.03 * traffic) * (1.0 + 0.005 * abs(float(ev["Temperature_C"].mean()) - 22.0))
     clock = START_HOUR + np.arange(H) * SLOT_H
-    hour_of_slot = (clock % 24).astype(int)
-    base_price = np.where((clock >= 17) & (clock < 21), 14.0, np.where((clock >= 11) & (clock < 17), 9.0, 6.0))
-    price = base_price * tariff_mult
-
-    busy = rng.uniform(0.8, 1.2, S)[:, None]
-    Lhat = busy * load_by_hour[hour_of_slot]
-    Sigma = busy * std_by_hour[hour_of_slot]
-    Qhat = busy * queue_by_hour[hour_of_slot]
-
-    plugs = np.maximum(rng.choice(ev["Station_Capacity_EV"].to_numpy(), S), 2).astype(int)
-    P_station = float(ev["Charging_Rate_kW"].max())
-    G = (Lhat.mean(axis=1) + GRID_SHARE * plugs * float(ev["Charging_Rate_kW"].mean())) * grid_mult
-
-    vehicles = []
-    for k in range(K):
-        while True:
-            row = int(rng.integers(0, len(ev)))
-            origin = int(rng.integers(0, len(loc)))
-            dest = int(rng.integers(0, len(loc)))
-            if origin == dest:
-                continue
-            dep = int(rng.integers(0, 16) if rng.random() < 0.4 else rng.integers(16, 40))
-            v = {
-                "id": k,
-                "B": float(ev["Battery_Capacity_kWh"].iloc[row]),
-                "soc0": float(ev["State_of_Charge_%"].iloc[row]) / 100.0,
-                "cons": float(ev["Energy_Consumption_Rate_kWh/km"].iloc[row]),
-                "Pk": float(ev["Charging_Rate_kW"].iloc[row]),
-                "origin": origin,
-                "dest": dest,
-                "dep": dep,
-            }
-            if has_feasible_option(v, xy, st_xy, speed, factor, P_station):
-                vehicles.append(v)
-                break
-
-    return {
-        "K": K, "H": H, "S": S, "seed": seed,
-        "xy": xy, "stations": stations, "st_xy": st_xy,
-        "loc_names": loc["Location"].tolist(),
-        "speed": speed, "factor": factor,
-        "clock": clock, "price": price,
-        "Lhat": Lhat, "Sigma": Sigma, "Qhat": Qhat,
-        "plugs": plugs, "P_station": P_station, "G": G,
-        "vehicles": vehicles,
+    hour = clock.astype(int)
+    price = np.where((clock >= 17) & (clock < 21), 14.0, np.where((clock >= 11) & (clock < 17), 9.0, 6.0))
+    busy = rng.uniform(0.8, 1.2, len(stations))[:, None]
+    background = busy * load_by_hour[hour]
+    plugs = np.maximum(rng.choice(ev["Station_Capacity_EV"].to_numpy(), len(stations)), 2).astype(int)
+    scenario = {
+        "K": K, "H": H, "S": len(stations), "seed": seed, "grid_mult": grid_mult,
+        "tariff_mult": tariff_mult, "xy": xy, "stations": stations, "st_xy": xy[stations],
+        "loc_names": loc["Location"].tolist(), "speed": speed, "factor": factor,
+        "clock": clock, "price": price * tariff_mult, "Lhat": background,
+        "Sigma": busy * std_by_hour[hour], "Qhat": busy * queue_by_hour[hour], "plugs": plugs,
+        "P_station": float(ev["Charging_Rate_kW"].max()),
+        "G": (background.mean(axis=1) + GRID_SHARE * plugs * float(ev["Charging_Rate_kW"].mean())) * grid_mult,
+        "vehicles": [],
     }
+    parameters = ev[["Battery_Capacity_kWh", "State_of_Charge_%", "Energy_Consumption_Rate_kWh/km",
+                     "Charging_Rate_kW"]].to_numpy(dtype=float)
+    discarded = 0
+    for k in range(K):
+        for _ in range(10_000):
+            row = int(rng.integers(len(ev)))
+            origin, dest = (int(value) for value in rng.integers(len(loc), size=2))
+            if origin != dest:
+                dep = int(rng.integers(0, 16) if rng.random() < 0.4 else rng.integers(16, 40))
+                battery, soc, cons, power = map(float, parameters[row])
+                v = dict(id=k, B=battery, soc0=soc / 100, cons=cons, Pk=power, origin=origin,
+                         dest=dest, dep=dep, source_row=row)
+                if (all(math.isfinite(value) for value in parameters[row])
+                        and battery > 0 and 0 <= soc <= 100 and cons >= 0 and power > 0
+                        and next(vehicle_options(scenario, v, DEFAULT_WEIGHTS, 0.0, False), None)):
+                    scenario["vehicles"].append(v)
+                    break
+            discarded += 1
+        else:
+            raise ValueError(f"Unable to sample a nominally serviceable vehicle at index {k}")
+    scenario["discarded_draws"] = discarded
+    return scenario
 
 
-def has_feasible_option(v, xy, st_xy, speed, factor, P_station):
-    d = road_dist(xy[v["origin"]], xy[v["dest"]])
-    if v["soc0"] - d * v["cons"] * factor / v["B"] >= SOC_MIN:
-        return True
-    for s in range(len(st_xy)):
-        d1 = road_dist(xy[v["origin"]], st_xy[s])
-        soc_arr = v["soc0"] - d1 * v["cons"] * factor / v["B"]
-        if soc_arr < SOC_MIN or soc_arr >= SOC_TARGET:
+def charge_profile(energy, bulk, power, use_taper):
+    """Slot averages integrating the bulk, taper and idle parts of each slot."""
+    if energy <= 0 or power <= 0:
+        raise ValueError("Charging energy and power must be positive")
+    if not use_taper:
+        slots = math.ceil(energy / (power * SLOT_H))
+        return (energy / (slots * SLOT_H),) * slots
+    rate = TAPER_RATE * power
+    bulk_hours = bulk / power
+    duration = bulk_hours + (energy - bulk) / rate
+
+    def delivered(hours):
+        return min(energy, power * min(hours, bulk_hours) + rate * max(0.0, hours - bulk_hours))
+
+    return tuple((delivered((i + 1) * SLOT_H) - delivered(i * SLOT_H)) / SLOT_H
+                 for i in range(math.ceil(duration / SLOT_H)))
+
+
+def vehicle_options(sc, vehicle, weights, kappa, use_taper):
+    xy, factor = sc["xy"], sc["factor"] * (1 + kappa)
+    v = vehicle
+    origin, dest = xy[v["origin"]], xy[v["dest"]]
+    per_km = v["cons"] * factor / v["B"]
+    distance = road_dist(origin, dest)
+    end_soc = v["soc0"] - distance * per_km
+    if end_soc >= SOC_MIN:
+        trip = distance / sc["speed"] * 60
+        yield dict(vehicle=v["id"], kind="direct", station=-1, start=0, slots=0, profile=(),
+                   time=trip, wait=0.0, bill=0.0, cost=weights["w_time"] * trip, min_soc=end_soc)
+    for s, station in enumerate(sc["st_xy"]):
+        first, last = road_dist(origin, station), road_dist(station, dest)
+        arrival_soc = v["soc0"] - first * per_km
+        end_soc = SOC_TARGET - last * per_km
+        if not SOC_MIN <= arrival_soc < SOC_TARGET or end_soc < SOC_MIN:
             continue
-        d2 = road_dist(st_xy[s], xy[v["dest"]])
-        if SOC_TARGET - d2 * v["cons"] * factor / v["B"] < SOC_MIN:
+        arrival_min = v["dep"] * SLOT_MIN + first / sc["speed"] * 60
+        arrival_slot = int(arrival_min // SLOT_MIN)
+        if arrival_slot >= sc["H"]:
             continue
-        t1 = d1 / speed * 60.0
-        arrive = v["dep"] + math.ceil(t1 / 15.0)
-        if arrive < H:
-            return True
-    return False
+        ready = math.ceil((arrival_min + sc["Qhat"][s, arrival_slot]) / SLOT_MIN)
+        energy = v["B"] * (SOC_TARGET - arrival_soc)
+        bulk = v["B"] * max(0.0, SOC_KNEE - arrival_soc)
+        for level in LEVELS:
+            profile = charge_profile(energy, bulk, level * min(v["Pk"], sc["P_station"]), use_taper)
+            slots = len(profile)
+            for start in range(ready, min(ready + MAX_WAIT_SLOTS, sc["H"] - slots) + 1):
+                trip = (first + last) / sc["speed"] * 60 + slots * SLOT_MIN
+                wait = start * SLOT_MIN - arrival_min
+                bill = float(np.dot(sc["price"][start:start + slots], profile)) * SLOT_H
+                cost = weights["w_time"] * trip + weights["w_wait"] * wait + weights["w_energy"] * bill
+                yield dict(vehicle=v["id"], kind="station", station=s, start=start, slots=slots,
+                           profile=profile, power=energy / (slots * SLOT_H), level=level,
+                           time=trip, wait=wait, bill=bill, cost=cost, min_soc=min(arrival_soc, end_soc),
+                           distance_to_station=first)
 
 
 def build_options(sc, weights=None, kappa=0.0, use_taper=False):
-    if weights is None:
-        weights = DEFAULT_WEIGHTS
+    weights = checked_weights(weights)
+    if not math.isfinite(kappa) or kappa < 0:
+        raise ValueError("Energy margin must be finite and nonnegative")
     options = []
-    xy, st_xy = sc["xy"], sc["st_xy"]
-    speed, factor = sc["speed"], sc["factor"] * (1.0 + kappa)
-    price, Qhat = sc["price"], sc["Qhat"]
-    P_station = sc["P_station"]
-
     for v in sc["vehicles"]:
-        k = v["id"]
-        B, soc0, cons, Pk = v["B"], v["soc0"], v["cons"], v["Pk"]
-        origin, dest, dep = v["origin"], v["dest"], v["dep"]
-
-        d = road_dist(xy[origin], xy[dest])
-        soc_end = soc0 - d * cons * factor / B
-        if soc_end >= SOC_MIN:
-            t_trip = d / speed * 60.0
-            cost = weights["w_time"] * t_trip
-            options.append({
-                "vehicle": k, "kind": "direct", "station": -1, "start": 0, "slots": 0,
-                "power": 0.0, "time": t_trip, "wait": 0.0, "bill": 0.0,
-                "cost": cost, "min_soc": soc_end,
-            })
-
-        for s in range(sc["S"]):
-            d1 = road_dist(xy[origin], st_xy[s])
-            soc_arr = soc0 - d1 * cons * factor / B
-            if soc_arr < SOC_MIN or soc_arr >= SOC_TARGET:
-                continue
-            d2 = road_dist(st_xy[s], xy[dest])
-            soc_dest = SOC_TARGET - d2 * cons * factor / B
-            if soc_dest < SOC_MIN:
-                continue
-            t1 = d1 / speed * 60.0
-            t2 = d2 / speed * 60.0
-            arrive = dep + math.ceil(t1 / 15.0)
-            if arrive >= H:
-                continue
-            energy = B * (SOC_TARGET - soc_arr)
-            for level in LEVELS:
-                p_nom = level * min(Pk, P_station)
-                if use_taper:
-                    soc_knee = 0.65
-                    e_bulk = max(0.0, min(soc_knee, SOC_TARGET) - max(soc_arr, 0.0)) * B
-                    e_taper = max(0.0, energy - e_bulk)
-                    hours_needed = e_bulk / p_nom + e_taper / (0.6 * p_nom)
-                    slots = math.ceil(hours_needed / SLOT_H)
-                else:
-                    slots = math.ceil(energy / (p_nom * SLOT_H))
-                if slots <= 0 or arrive + slots > H:
-                    continue
-                power = energy / (slots * SLOT_H)
-                for t in range(arrive, min(arrive + MAX_WAIT_SLOTS, H - slots) + 1):
-                    t_trip = t1 + t2 + slots * 15.0
-                    wait = float(Qhat[s, arrive]) + (t - arrive) * 15.0
-                    bill = float(price[t:t + slots].sum()) * power * SLOT_H
-                    cost = weights["w_time"] * t_trip + weights["w_wait"] * wait + weights["w_energy"] * bill
-                    options.append({
-                        "vehicle": k, "kind": "station", "station": s, "start": t, "slots": slots,
-                        "power": power, "time": t_trip, "wait": wait, "bill": bill,
-                        "cost": cost, "min_soc": min(soc_arr, soc_dest),
-                    })
-
-        options.append({
-            "vehicle": k, "kind": "fail", "station": -1, "start": 0, "slots": 0,
-            "power": 0.0, "time": 0.0, "wait": 0.0, "bill": 0.0,
-            "cost": weights["w_fail"], "min_soc": 1.0,
-        })
+        options.extend(vehicle_options(sc, v, weights, kappa, use_taper))
+        options.append(dict(vehicle=v["id"], kind="fail", station=-1, start=0, slots=0, profile=(),
+                            time=0.0, wait=0.0, bill=0.0, cost=weights["w_fail"], min_soc=None))
     return options
 
 
-def solve_easy_lp(sc, options, weights=None):
-    if weights is None:
-        weights = DEFAULT_WEIGHTS
-    K, S, H_slots = sc["K"], sc["S"], sc["H"]
-    n = len(options)
-    c = np.array([o["cost"] for o in options] + [weights["w_peak"]] * S, dtype=float)
-
-    A_eq = np.zeros((K, n + S))
-    for i, o in enumerate(options):
-        A_eq[o["vehicle"], i] = 1.0
-    b_eq = np.ones(K)
-
-    A_grid = np.zeros((S * H_slots, n + S))
-    for i, o in enumerate(options):
-        if o["kind"] == "station":
-            A_grid[o["station"] * H_slots + o["start"]:o["station"] * H_slots + o["start"] + o["slots"], i] = o["power"]
-    b_grid = np.maximum(sc["G"][:, None] - sc["Lhat"], 0.0).flatten()
-
-    A_peak = A_grid.copy()
-    for s in range(S):
-        A_peak[s * H_slots:(s + 1) * H_slots, n + s] = -1.0
-    b_peak = -sc["Lhat"].flatten()
-
+def solve_easy_lp(sc, options, weights=None, *, use_plugs=False, z=0.0, queue_cong_slope=0.0):
+    weights = checked_weights(weights)
+    c, aeq, aub, bub = instance(sc, options, weights, plugs=use_plugs, z=z, congestion=queue_cong_slope)
+    n, s, h = len(options), sc["S"], sc["H"]
     t0 = time.perf_counter()
-    res = linprog(
-        c,
-        A_ub=np.vstack([A_grid, A_peak]),
-        b_ub=np.concatenate([b_grid, b_peak]),
-        A_eq=A_eq,
-        b_eq=b_eq,
-        bounds=[(0.0, 1.0)] * n + [(0.0, None)] * S,
-        method="highs",
-    )
-    runtime = time.perf_counter() - t0
-
+    res = linprog(c, A_ub=aub, b_ub=bub, A_eq=aeq, b_eq=np.ones(sc["K"]),
+                  bounds=[(0, 1)] * n + [(0, None)] * (len(c) - n), method="highs")
+    out = dict(status=res.message, status_code=int(res.status), success=bool(res.success),
+               runtime_sec=time.perf_counter() - t0, n_options=n, objective=None, x=None,
+               peaks=None, rounded_indices=None, rounding_runtime_sec=None, fractional_vehicles=None, is_integral=None)
+    if not res.success:
+        return out
     x = res.x[:n]
-    peaks = res.x[n:]
-
-    frac_vehicles = 0
-    chosen_rounded = []
-    for k in range(K):
-        idxs = [i for i, o in enumerate(options) if o["vehicle"] == k]
-        vals = x[idxs]
-        if np.max(vals) < 1.0 - 1e-6:
-            frac_vehicles += 1
-        best_i = idxs[int(np.argmax(vals))]
-        chosen_rounded.append(best_i)
-
-    marginals = -res.ineqlin.marginals[:S * H_slots] if hasattr(res, "ineqlin") else np.zeros(S * H_slots)
-    max_shadow = float(np.max(marginals))
-    max_idx = int(np.argmax(marginals))
-    binding_slots = int(np.sum(marginals > 1e-6))
-
-    return {
-        "status": res.message,
-        "success": bool(res.success),
-        "objective": float(res.fun),
-        "runtime_sec": float(runtime),
-        "n_options": n,
-        "x": x.tolist(),
-        "peaks": peaks.tolist(),
-        "fractional_vehicles": frac_vehicles,
-        "is_integral": frac_vehicles == 0,
-        "rounded_indices": chosen_rounded,
-        "max_shadow_price": max_shadow,
-        "max_shadow_station": int(max_idx // H_slots),
-        "max_shadow_slot": int(max_idx % H_slots),
-        "binding_grid_slots": binding_slots,
-    }
+    rounding_start = time.perf_counter()
+    rounded = [max(indices, key=x.__getitem__) for indices in by_vehicle(sc["K"], options)]
+    rounding_runtime = time.perf_counter() - rounding_start
+    fractional = int(np.sum(x[rounded] < 1 - TOL))
+    shadow = -res.ineqlin.marginals[:s * h]
+    slack = res.ineqlin.residual[:s * h]
+    maximum = int(np.argmax(shadow))
+    out.update(objective=float(res.fun), x=x.tolist(), peaks=res.x[n:n + s].tolist(),
+               rounded_indices=rounded, rounding_runtime_sec=rounding_runtime,
+               fractional_vehicles=fractional, is_integral=fractional == 0,
+               max_shadow_price=float(shadow[maximum]), max_shadow_station=maximum // h,
+               max_shadow_slot=maximum % h, binding_grid_slots=int(np.sum(slack <= TOL)),
+               positive_shadow_slots=int(np.sum(shadow > TOL)), grid_shadow_prices=shadow.reshape(s, h).tolist())
+    return out
 
 
-def evaluate_plan(sc, options, chosen_indices, weights=None, z=0.0):
-    if weights is None:
-        weights = DEFAULT_WEIGHTS
-    S, H_slots = sc["S"], sc["H"]
-    charge_load = np.zeros((S, H_slots))
-    plug_use = np.zeros((S, H_slots), dtype=int)
-    trip_time, wait_time, bill, fail_cost = 0.0, 0.0, 0.0, 0.0
-    counts = {"direct": 0, "station": 0, "fail": 0}
-
-    for idx in chosen_indices:
-        o = options[idx]
-        counts[o["kind"]] += 1
-        if o["kind"] == "fail":
-            fail_cost += weights["w_fail"]
-        elif o["kind"] == "direct":
-            trip_time += o["time"]
-        else:
-            trip_time += o["time"]
-            wait_time += o["wait"]
-            bill += o["bill"]
-            s = o["station"]
-            charge_load[s, o["start"]:o["start"] + o["slots"]] += o["power"]
-            plug_use[s, o["start"]:o["start"] + o["slots"]] += 1
-
-    total_load = sc["Lhat"] + charge_load
-    peaks = total_load.max(axis=1)
-    eff_limit = sc["G"][:, None] - z * sc["Sigma"]
-    grid_overloads = int(np.sum(total_load > eff_limit + 1e-6))
-    plug_overloads = int(np.sum(plug_use > sc["plugs"][:, None]))
-
-    obj = (
-        weights["w_time"] * trip_time
-        + weights["w_wait"] * wait_time
-        + weights["w_energy"] * bill
-        + weights["w_peak"] * float(peaks.sum())
-        + fail_cost
-    )
-    return {
-        "objective": float(obj),
-        "trip_time_min": float(trip_time),
-        "wait_time_min": float(wait_time),
-        "energy_bill": float(bill),
-        "peak_sum_kw": float(peaks.sum()),
-        "fail_cost": float(fail_cost),
-        "counts": counts,
-        "grid_overloads": grid_overloads,
-        "plug_overloads": plug_overloads,
-        "valid": (grid_overloads == 0 and plug_overloads == 0),
-        "charge_load": charge_load.tolist(),
-    }
+def evaluate_plan(sc, options, chosen_indices=None, weights=None, z=0.0, *,
+                  check_plugs=False, queue_cong_slope=0.0, fractions=None, details=True):
+    weights = checked_weights(weights)
+    shape = (sc["S"], sc["H"])
+    charge = np.zeros(shape)
+    plugs = np.zeros(shape)
+    assignment = np.zeros(sc["K"])
+    trip = wait = bill = 0.0
+    counts = dict(direct=0.0, station=0.0, fail=0.0)
+    allocation = enumerate(fractions) if fractions is not None else ((idx, 1) for idx in chosen_indices)
+    for idx, share in allocation:
+        if share == 0:
+            continue
+        option = options[idx]
+        assignment[option["vehicle"]] += share
+        counts[option["kind"]] += share
+        trip += share * option["time"]
+        wait += share * option["wait"]
+        bill += share * option["bill"]
+        if option["kind"] == "station":
+            start = option["start"]
+            span = (option["station"], slice(start, start + option["slots"]))
+            charge[span] += np.asarray(option["profile"]) * share
+            plugs[span] += share
+    if fractions is None:
+        counts = {kind: int(value) for kind, value in counts.items()}
+    peak = float((sc["Lhat"] + charge).max(axis=1).sum())
+    headroom = grid_headroom(sc, z)
+    grid_overloads = int(np.sum(charge > headroom + TOL))
+    background_overloads = int(np.sum(headroom < -TOL))
+    plug_overloads = int(np.sum(plugs > sc["plugs"][:, None] + TOL))
+    fail = counts["fail"] * weights["w_fail"]
+    congestion = float(np.maximum(plugs - 1, 0).sum() * queue_cong_slope)
+    objective = (weights["w_time"] * trip + weights["w_wait"] * (wait + congestion)
+                 + weights["w_energy"] * bill + weights["w_peak"] * peak + fail)
+    valid = bool(np.allclose(assignment, 1, rtol=0, atol=TOL) and grid_overloads == 0
+                 and (not check_plugs or plug_overloads == 0))
+    result = dict(objective=objective, objective_with_queue_cong=objective, trip_time_min=trip,
+                  wait_time_min=wait, queue_cong_minutes=congestion, energy_bill=bill, peak_sum_kw=peak,
+                  fail_cost=fail, counts=counts, served=counts["direct"] + counts["station"],
+                  unserved=counts["fail"], grid_overloads=grid_overloads, plug_overloads=plug_overloads,
+                  background_overloads=background_overloads, plugs_enforced=check_plugs, valid=valid)
+    if details:
+        result.update(charge_load=charge.tolist(), plug_use=plugs.tolist())
+    return result
 
 
 def nearest_station_baseline(sc, options):
-    K = sc["K"]
     chosen = []
-    for k in range(K):
-        v_opts = [(i, o) for i, o in enumerate(options) if o["vehicle"] == k]
-        direct = [i for i, o in v_opts if o["kind"] == "direct"]
-        if direct:
-            chosen.append(direct[0])
-            continue
-        st_opts = [(i, o) for i, o in v_opts if o["kind"] == "station"]
-        if st_opts:
-            best_i = min(st_opts, key=lambda pair: (pair[1]["time"] + pair[1]["wait"], pair[1]["start"]))[0]
-            chosen.append(best_i)
-        else:
-            chosen.append([i for i, o in v_opts if o["kind"] == "fail"][0])
+    for indices in by_vehicle(sc["K"], options):
+        def priority(i):
+            o = options[i]
+            rank = {"direct": 0, "station": 1, "fail": 2}[o["kind"]]
+            return rank, o.get("distance_to_station", 0), o["start"], o["time"] + o["wait"]
+        chosen.append(min(indices, key=priority))
     return chosen
 
 
 def greedy_with_price_baseline(sc, options, weights=None, lam=0.5):
-    if weights is None:
-        weights = DEFAULT_WEIGHTS
-    S, H_slots = sc["S"], sc["H"]
-    used_load = np.zeros((S, H_slots))
-    headroom = np.maximum(sc["G"][:, None] - sc["Lhat"], 0.0)
-    order = sorted(sc["vehicles"], key=lambda v: v["dep"])
+    weights = checked_weights(weights)
+    used = np.zeros((sc["S"], sc["H"]))
+    headroom = grid_headroom(sc)
+    grouped = by_vehicle(sc["K"], options)
     chosen = [None] * sc["K"]
-
-    for v in order:
+    for v in sorted(sc["vehicles"], key=lambda v: v["dep"]):
         k = v["id"]
-        v_opts = [(i, o) for i, o in enumerate(options) if o["vehicle"] == k]
-        best_i, best_score = None, float("inf")
-        for i, o in v_opts:
+        best_score = math.inf
+        for i in grouped[k]:
+            o = options[i]
+            score = o["cost"]
             if o["kind"] == "station":
-                s, t, sl = o["station"], o["start"], o["slots"]
-                if np.any(used_load[s, t:t + sl] + o["power"] > headroom[s, t:t + sl] + 1e-6):
+                span = (o["station"], slice(o["start"], o["start"] + o["slots"]))
+                proposed = used[span] + o["profile"]
+                if np.any(proposed > headroom[span] + TOL):
                     continue
-                util = float(np.mean((used_load[s, t:t + sl] + o["power"]) / np.maximum(headroom[s, t:t + sl], 1e-6)))
-                score = o["cost"] + weights["w_energy"] * o["bill"] * lam * util
-            else:
-                score = o["cost"]
+                util = float(np.mean(proposed / np.maximum(headroom[span], TOL)))
+                score += weights["w_energy"] * o["bill"] * lam * util
             if score < best_score:
-                best_score = score
-                best_i = i
-        chosen[k] = best_i
-        o_sel = options[best_i]
-        if o_sel["kind"] == "station":
-            used_load[o_sel["station"], o_sel["start"]:o_sel["start"] + o_sel["slots"]] += o_sel["power"]
+                chosen[k], best_score = i, score
+        o = options[chosen[k]]
+        if o["kind"] == "station":
+            used[o["station"], o["start"]:o["start"] + o["slots"]] += o["profile"]
     return chosen
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--K", type=int, default=100)
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--w-time", type=float, default=1.0)
-    parser.add_argument("--w-wait", type=float, default=2.0)
-    parser.add_argument("--w-energy", type=float, default=1.0)
-    parser.add_argument("--w-peak", type=float, default=0.2)
+    add_weight_args(parser)
     args = parser.parse_args()
-
-    os.makedirs("results", exist_ok=True)
-    weights = dict(w_time=args.w_time, w_wait=args.w_wait, w_energy=args.w_energy, w_peak=args.w_peak, w_fail=5000.0)
-
-    ev, loc, xy, stations, load_hr, std_hr, queue_hr = load_data()
-    sc = make_scenario(ev, loc, xy, stations, load_hr, std_hr, queue_hr, K=args.K, seed=args.seed)
-    options = build_options(sc, weights=weights, kappa=0.0, use_taper=False)
-    lp_res = solve_easy_lp(sc, options, weights=weights)
-
-    rounded_eval = evaluate_plan(sc, options, lp_res["rounded_indices"], weights=weights)
-    nearest_eval = evaluate_plan(sc, options, nearest_station_baseline(sc, options), weights=weights)
-    greedy_eval = evaluate_plan(sc, options, greedy_with_price_baseline(sc, options, weights=weights), weights=weights)
-
-    print(f"Easy LP (K={args.K}, seed={args.seed}): status={lp_res['status']}, obj={lp_res['objective']:.2f}, "
-          f"time={lp_res['runtime_sec']:.3f}s, integral={lp_res['is_integral']} (frac={lp_res['fractional_vehicles']})")
-    print(f"  Rounded LP: obj={rounded_eval['objective']:.2f}, grid_overloads={rounded_eval['grid_overloads']}, valid={rounded_eval['valid']}")
-    print(f"  Nearest   : obj={nearest_eval['objective']:.2f}, grid_overloads={nearest_eval['grid_overloads']}, valid={nearest_eval['valid']}")
-    print(f"  Greedy    : obj={greedy_eval['objective']:.2f}, grid_overloads={greedy_eval['grid_overloads']}, valid={greedy_eval['valid']}")
-
-    x = np.array(lp_res["x"])
-    lp_counts = {"direct": 0.0, "station": 0.0, "fail": 0.0}
-    for i, o in enumerate(options):
-        lp_counts[o["kind"]] += float(x[i])
-
-    out = {
-        "K": args.K,
-        "seed": args.seed,
-        "weights": weights,
-        "lp": {k: v for k, v in lp_res.items() if k != "x"},
-        "lp_counts_fractional": lp_counts,
-        "rounded_eval": rounded_eval,
-        "nearest_eval": nearest_eval,
-        "greedy_eval": greedy_eval,
-    }
-    with open("results/easy_results.json", "w") as f:
-        json.dump(out, f, indent=2)
+    weights = weights_from_args(args)
+    sc = make_scenario(*load_data(), K=args.K, seed=args.seed)
+    options = build_options(sc, weights)
+    lp = solve_easy_lp(sc, options, weights)
+    names = {"rounded": lp["rounded_indices"], "nearest": nearest_station_baseline(sc, options),
+             "greedy": greedy_with_price_baseline(sc, options, weights)}
+    fractional = evaluate_plan(sc, options, weights=weights, fractions=lp["x"]) if lp["success"] else None
+    out = dict(K=args.K, seed=args.seed, weights=weights, lp=lp, lp_eval=fractional,
+               lp_counts_fractional=fractional["counts"] if fractional else None)
+    print(f"EASY LP K={args.K} seed={args.seed} | {lp['status']} | objective={lp['objective']} "
+          f"| {lp['runtime_sec']:.3f}s | fractional vehicles={lp['fractional_vehicles']}")
+    for label, indices in names.items():
+        e = evaluate_plan(sc, options, indices, weights) if indices is not None else None
+        out[f"{label}_eval"] = e
+        if e:
+            print(f"  {label:8s} objective={e['objective']:.2f} served={e['served']} "
+                  f"unserved={e['unserved']} grid={e['grid_overloads']} plugs={e['plug_overloads']} valid={e['valid']}")
+    write_json(RESULTS / "easy_results.json", out)
     print("Saved results/easy_results.json")
+    return 0 if lp["success"] else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

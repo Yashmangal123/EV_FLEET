@@ -1,0 +1,235 @@
+
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -u -B /home/tanush/Downloads/EV_FLEET-main/data_exploration.py
+
+=== ev_charging_dataset.csv: 64945 rows x 28 columns ===
+  Date_Time                        | str        | miss=  0 | nunique=64945, sample=['2017-01-01 00:00:00', '2017-01-01 01:00:00']
+  Vehicle_ID                       | int64      | miss=  0 | [106.000, 106.000] (mean=106.000)
+  Battery_Capacity_kWh             | float64    | miss=  0 | [30.000, 100.000] (mean=74.726)
+  State_of_Charge_%                | float64    | miss=  0 | [0.099, 89.663] (mean=28.481)
+  Energy_Consumption_Rate_kWh/km   | float64    | miss=  0 | [0.100, 0.300] (mean=0.177)
+  Current_Latitude                 | float64    | miss=  0 | [32.735, 32.818] (mean=32.777)
+  Current_Longitude                | float64    | miss=  0 | [-96.839, -96.757] (mean=-96.797)
+  Destination_Latitude             | float64    | miss=  0 | [32.736, 32.823] (mean=32.777)
+  Destination_Longitude            | float64    | miss=  0 | [-96.838, -96.750] (mean=-96.797)
+  Distance_to_Destination_km       | float64    | miss=  0 | [1.000, 100.000] (mean=14.954)
+  Traffic_Data                     | int64      | miss=  0 | [0.000, 11.000] (mean=1.995)
+  Road_Conditions                  | str        | miss=  0 | nunique=3, sample=['Good', 'Good']
+  Charging_Station_ID              | int64      | miss=  0 | [2.000, 2.000] (mean=2.000)
+  Charging_Rate_kW                 | float64    | miss=  0 | [10.174, 94.065] (mean=50.056)
+  Queue_Time_mins                  | float64    | miss=  0 | [0.000, 53.094] (mean=5.018)
+  Station_Capacity_EV              | int64      | miss=  0 | [1.000, 6.000] (mean=3.700)
+  Time_Spent_Charging_mins         | float64    | miss=  0 | [15.000, 120.000] (mean=60.014)
+  Energy_Drawn_kWh                 | float64    | miss=  0 | [0.000, 75.000] (mean=39.967)
+  Session_Start_Hour               | int64      | miss=  0 | [6.000, 6.000] (mean=6.000)
+  Fleet_Size                       | int64      | miss=  0 | [10.000, 200.000] (mean=38.613)
+  Fleet_Schedule                   | int64      | miss=  0 | [0.000, 1.000] (mean=0.101)
+  Temperature_C                    | float64    | miss=  0 | [0.000, 40.000] (mean=24.654)
+  Wind_Speed_m/s                   | float64    | miss=  0 | [0.000, 15.000] (mean=2.004)
+  Precipitation_mm                 | float64    | miss=  0 | [0.000, 21.263] (mean=2.003)
+  Weekday                          | int64      | miss=  0 | [0.000, 6.000] (mean=2.789)
+  Charging_Preferences             | int64      | miss=  0 | [0.000, 1.000] (mean=0.199)
+  Weather_Conditions               | str        | miss=  0 | nunique=4, sample=['Cloudy', 'Cloudy']
+  Charging_Load_kW                 | float64    | miss=  0 | [0.000, 75.000] (mean=39.985)
+
+=== location_dataset.csv: 31 rows x 4 columns ===
+  S#                               | int64      | miss=  0 | [1.000, 31.000] (mean=16.000)
+  Location                         | str        | miss=  0 | nunique=31, sample=['A', 'B']
+  Type                             | str        | miss=  0 | nunique=6, sample=['City', 'Port']
+  Coordinates                      | str        | miss=  0 | nunique=31, sample=['(0, 0)', '(5, 10)']
+
+=== Key Diagnostics ===
+  EV rows with SOC < 15%: 22.58%
+  Corr(Charging_Load_kW, Traffic_Data): -0.0009
+  Corr(Charging_Load_kW, Temperature_C): -0.0003
+  Corr(Queue_Time_mins, Charging_Load_kW): 0.0101
+  Location types: {'City': 12, 'Port': 5, 'Power Plant': 4, 'Industrial Zone': 4, 'Warehouse': 3, 'Mining Site': 3}
+
+=== Column -> Model Parameter Mapping ===
+  Date_Time                        -> Timestamp -> extract hour-of-day (0-23) for load & queue baselines
+  Battery_Capacity_kWh             -> Vehicle battery size B_k (kWh)
+  State_of_Charge_%                -> Initial battery state of charge soc0_k (converted to 0-1)
+  Energy_Consumption_Rate_kWh/km   -> Vehicle base energy consumption rate cons_k (kWh/km)
+  Charging_Rate_kW                 -> Vehicle max charging power P_k (kW) & station max rate P_station
+  Station_Capacity_EV              -> Number of charging plugs per station plugs_s
+  Charging_Load_kW                 -> Background station load forecast Lhat(s, tau) & std sigma(s, tau)
+  Queue_Time_mins                  -> Baseline station queue waiting time forecast Qhat(s, tau)
+  Traffic_Data                     -> Traffic index -> adjusts driving speed & energy consumption factor
+  Temperature_C                    -> Ambient temperature -> adjusts HVAC energy consumption factor
+  Location                         -> Node name on the 31-location map
+  Type                             -> Node type ('Power Plant' nodes D, M, V, AB host charging stations)
+  Coordinates                      -> 2D '(x, y)' map coordinates -> Euclidean * 1.25 road distance (km)
+
+Saved results/data_audit.json
+
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -u -B /home/tanush/Downloads/EV_FLEET-main/forecasting.py
+Chronological split | 51956 training rows through 2022-12-05 19:00:00 | 12989 holdout rows from 2022-12-05 20:00:00
+Charging_Load_kW | hour_of_day_avg | MAE=8.0674 | RMSE=10.1201
+Charging_Load_kW | ridge | MAE=8.0684 | RMSE=10.1210
+Charging_Load_kW | grad_boost | MAE=8.0740 | RMSE=10.1286
+Queue_Time_mins | hour_of_day_avg | MAE=3.7185 | RMSE=5.0651
+Queue_Time_mins | ridge | MAE=3.7179 | RMSE=5.0648
+Queue_Time_mins | grad_boost | MAE=3.7243 | RMSE=5.0724
+Saved results/forecast_results.json and figures/forecast_comparison.png
+
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -u -B /home/tanush/Downloads/EV_FLEET-main/easy_lp.py
+EASY LP K=100 seed=0 | Optimization terminated successfully. (HiGHS Status 7: Optimal) | objective=26935.733404282953 | 0.101s | fractional vehicles=18
+  rounded  objective=26922.60 served=100 unserved=0 grid=41 plugs=0 valid=False
+  nearest  objective=25557.37 served=100 unserved=0 grid=37 plugs=3 valid=False
+  greedy   objective=37293.12 served=98 unserved=2 grid=0 plugs=0 valid=True
+Saved results/easy_results.json
+
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -u -B /home/tanush/Downloads/EV_FLEET-main/hard_milp.py --time-limit 10.0
+HARD MILP K=100 seed=0 | Limit reached | incumbent=62666.484392779574 | raw solver objective=62710.48439277957 | bound=54684.6762456547 | solver gap=0.12798191920917384 | incumbent gap=0.1273696494141378 | 10.057s
+  served=93 unserved=7 grid=0 plugs=0 valid=True
+HARD MILP K=20 seed=0 | Optimal | incumbent=6717.822161992558 | raw solver objective=6717.822161992559 | bound=6717.822161992559 | solver gap=0.0 | incumbent gap=0.0 | 0.203s
+  served=20 unserved=0 grid=0 plugs=0 valid=True
+Saved results/hard_results.json
+
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -u -B /home/tanush/Downloads/EV_FLEET-main/heuristic.py
+Heuristic K=100 seed=0 | Heuristic SA | objective=61586.1342600978 | 0.502s
+  served=94 unserved=6 grid=0 plugs=0 valid=True
+Saved results/heuristic_results.json
+
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -u -B /home/tanush/Downloads/EV_FLEET-main/verify.py --time-limit 10.0
+easy_lp | variable_bounds=PASS, one_assignment_per_vehicle=PASS, served_vehicle_physics=PASS, grid_satisfied=PASS, objective_matches=PASS, peak_epigraph_satisfied=PASS, peak_epigraph_tight=PASS
+nearest | variable_bounds=PASS, binary_integrality=PASS, one_assignment_per_vehicle=PASS, served_vehicle_physics=PASS, grid_satisfied=FAIL, objective_matches=PASS
+greedy | variable_bounds=PASS, binary_integrality=PASS, one_assignment_per_vehicle=PASS, served_vehicle_physics=PASS, grid_satisfied=PASS, objective_matches=PASS
+rounded | variable_bounds=PASS, binary_integrality=PASS, one_assignment_per_vehicle=PASS, served_vehicle_physics=PASS, grid_satisfied=FAIL, objective_matches=PASS
+hard_relaxation | variable_bounds=PASS, one_assignment_per_vehicle=PASS, served_vehicle_physics=PASS, grid_satisfied=PASS, objective_matches=PASS, plug_capacity_satisfied=PASS, peak_epigraph_satisfied=PASS, peak_epigraph_tight=PASS
+hard_milp | variable_bounds=PASS, binary_integrality=PASS, one_assignment_per_vehicle=PASS, served_vehicle_physics=PASS, grid_satisfied=PASS, objective_matches=PASS, plug_capacity_satisfied=PASS
+heuristic | variable_bounds=PASS, binary_integrality=PASS, one_assignment_per_vehicle=PASS, served_vehicle_physics=PASS, grid_satisfied=PASS, objective_matches=PASS, plug_capacity_satisfied=PASS
+Unexpected verification failures: []
+Saved results/verification.json
+
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -u -B /home/tanush/Downloads/EV_FLEET-main/experiments.py --time-limit 10.0
+Parameters {"K": 100, "grid": 1.0, "iterations": 1500, "seed": 0, "tariff": 1.0, "time_limit": 10.0, "weights": {"w_energy": 1.0, "w_fail": 5000.0, "w_peak": 0.2, "w_time": 1.0, "w_wait": 2.0}}
+easy_lp          | Optimal | objective=26935.733404282953 bound=None gap=None raw=None | 0.0715s | served=100 unserved=0 grid=0 plugs=6 | verified=True
+nearest          | Rule | objective=25557.36974033415 bound=None gap=None raw=None | 0.0028s | served=100 unserved=0 grid=37 plugs=3 | verified=False
+greedy           | Rule | objective=37293.120701334876 bound=None gap=None raw=None | 0.0718s | served=98 unserved=2 grid=0 plugs=0 | verified=True
+rounded          | Rule | objective=26922.60025592503 bound=None gap=None raw=None | 0.0016s | served=100 unserved=0 grid=41 plugs=0 | verified=False
+hard_relaxation  | Optimal | objective=42959.869717781534 bound=None gap=None raw=None | 0.1360s | served=97.4959 unserved=2.50407 grid=0 plugs=0 | verified=True
+hard_milp        | Limit reached | objective=62666.484392779574 bound=54684.6762456547 gap=0.12798191920917384 raw=62710.48439277957 | 10.0534s | served=93 unserved=7 grid=0 plugs=0 | verified=True
+heuristic        | Heuristic SA | objective=61586.1342600978 bound=None gap=None raw=None | 0.5012s | served=94 unserved=6 grid=0 plugs=0 | verified=True
+Price of Realism {'incumbent_abs': 35730.75098849662, 'incumbent_pct': 132.65185860064685, 'lower_pct': 103.01907293513487, 'upper_pct': 128.64101502543537, 'exact': False}
+Background overloads: nominal=0 robust=0
+Unexpected verification failures []
++ Binary | Optimal | incumbent=28032.464400907505 | raw solver objective=28032.464400907505 | bound=28032.464400907505 | solver gap=0.0 | incumbent gap=0.0 | 5.028s
+  served=100 unserved=0 grid=0 plugs=0 valid=True
++ Plugs | Optimal | incumbent=28032.464400907505 | raw solver objective=28032.464400907502 | bound=28032.464400907502 | solver gap=0.0 | incumbent gap=1.297773451189664e-16 | 6.559s
+  served=100 unserved=0 grid=0 plugs=0 valid=True
++ Taper | Limit reached | incumbent=32478.25236775163 | raw solver objective=32478.25236775163 | bound=32040.198281462457 | solver gap=0.013487612613175137 | incumbent gap=0.013487612613175137 | 10.047s
+  served=99 unserved=1 grid=0 plugs=0 valid=True
++ Congestion | Limit reached | incumbent=33765.2572606856 | raw solver objective=33765.25726068559 | bound=33276.56999674606 | solver gap=0.014473079833706177 | incumbent gap=0.014473079833706388 | 10.054s
+  served=99 unserved=1 grid=0 plugs=0 valid=True
++ Energy margin | Limit reached | incumbent=41640.696645642674 | raw solver objective=41640.696645642674 | bound=41382.125611244905 | solver gap=0.006209575132668367 | incumbent gap=0.006209575132668367 | 10.049s
+  served=98 unserved=2 grid=0 plugs=0 valid=True
++ Robust grid (HARD) | Limit reached | incumbent=62666.484392779574 | raw solver objective=62710.48439277957 | bound=54684.6762456547 | solver gap=0.12798191920917384 | incumbent gap=0.1273696494141378 | 10.057s
+  served=93 unserved=7 grid=0 plugs=0 valid=True
+Weights wait=0.5 bill=2.0 | objective=39354.0468 | nondominated=True | wait=1079.63 bill=13462.68
+Weights wait=1.0 bill=1.5 | objective=33094.5458 | nondominated=True | wait=879.28 bill=13719.43
+Weights wait=2.0 bill=1.0 | objective=26935.7334 | nondominated=True | wait=621.53 bill=14005.35
+Weights wait=3.0 bill=0.75 | objective=24009.4903 | nondominated=True | wait=538.45 bill=14042.83
+Weights wait=5.0 bill=0.5 | objective=21507.7917 | nondominated=True | wait=494.59 bill=14091.91
+Weights wait=8.0 bill=0.25 | objective=19437.3821 | nondominated=True | wait=476.75 bill=14134.43
+Grid capacity × 0.7
+easy_lp          | Optimal | objective=39763.01609457298 bound=None gap=None raw=None | 0.0754s | served=98.1381 unserved=1.8619 grid=0 plugs=0 | verified=True
+nearest          | Rule | objective=25557.36974033415 bound=None gap=None raw=None | 0.0030s | served=100 unserved=0 grid=63 plugs=3 | verified=False
+greedy           | Rule | objective=65814.8377340244 bound=None gap=None raw=None | 0.0525s | served=92 unserved=8 grid=0 plugs=0 | verified=True
+rounded          | Rule | objective=40480.95510013166 bound=None gap=None raw=None | 0.0016s | served=98 unserved=2 grid=52 plugs=0 | verified=False
+hard_relaxation  | Optimal | objective=92327.56345463506 bound=None gap=None raw=None | 0.1506s | served=86.3355 unserved=13.6645 grid=0 plugs=0 | verified=True
+hard_milp        | Optimal | objective=114955.16360135269 bound=114955.16360134076 gap=0.0 raw=114955.16360134076 | 9.3063s | served=81 unserved=19 grid=0 plugs=0 | verified=True
+heuristic        | Heuristic SA | objective=132176.3249444335 bound=None gap=None raw=None | 0.3641s | served=77 unserved=23 grid=0 plugs=0 | verified=True
+Price of Realism {'incumbent_abs': 75192.1475067797, 'incumbent_pct': 189.10071441246188, 'lower_pct': 189.10071441246188, 'upper_pct': 189.10071441246188, 'exact': True}
+Background overloads: nominal=0 robust=0
+Unexpected verification failures []
+Grid capacity × 0.85
+easy_lp          | Optimal | objective=29138.978550595253 bound=None gap=None raw=None | 0.0677s | served=99.8039 unserved=0.196051 grid=0 plugs=0 | verified=True
+nearest          | Rule | objective=25557.36974033415 bound=None gap=None raw=None | 0.0030s | served=100 unserved=0 grid=46 plugs=3 | verified=False
+greedy           | Rule | objective=47215.44837196672 bound=None gap=None raw=None | 0.0628s | served=96 unserved=4 grid=0 plugs=0 | verified=True
+rounded          | Rule | objective=28343.982406009723 bound=None gap=None raw=None | 0.0019s | served=100 unserved=0 grid=51 plugs=0 | verified=False
+hard_relaxation  | Optimal | objective=56402.72993951455 bound=None gap=None raw=None | 0.1436s | served=95.0327 unserved=4.9673 grid=0 plugs=0 | verified=True
+hard_milp        | Limit reached | objective=86550.46747530054 bound=70845.21562073124 gap=0.18166574562584054 raw=86572.46747530054 | 10.0532s | served=88 unserved=12 grid=0 plugs=0 | verified=True
+heuristic        | Heuristic SA | objective=92154.69334979802 bound=None gap=None raw=None | 0.4422s | served=87 unserved=13 grid=0 plugs=0 | verified=True
+Price of Realism {'incumbent_abs': 57411.488924705285, 'incumbent_pct': 197.02642913518488, 'lower_pct': 143.1286858519068, 'upper_pct': 197.02642913518488, 'exact': False}
+Background overloads: nominal=0 robust=0
+Unexpected verification failures []
+Grid capacity × 1.0
+easy_lp          | Optimal | objective=26935.733404282953 bound=None gap=None raw=None | 0.0655s | served=100 unserved=0 grid=0 plugs=6 | verified=True
+nearest          | Rule | objective=25557.36974033415 bound=None gap=None raw=None | 0.0031s | served=100 unserved=0 grid=37 plugs=3 | verified=False
+greedy           | Rule | objective=37293.120701334876 bound=None gap=None raw=None | 0.0684s | served=98 unserved=2 grid=0 plugs=0 | verified=True
+rounded          | Rule | objective=26922.60025592503 bound=None gap=None raw=None | 0.0017s | served=100 unserved=0 grid=41 plugs=0 | verified=False
+hard_relaxation  | Optimal | objective=42959.869717781534 bound=None gap=None raw=None | 0.1260s | served=97.4959 unserved=2.50407 grid=0 plugs=0 | verified=True
+hard_milp        | Limit reached | objective=62666.484392779574 bound=54684.6762456547 gap=0.12798191920917384 raw=62710.48439277957 | 10.0584s | served=93 unserved=7 grid=0 plugs=0 | verified=True
+heuristic        | Heuristic SA | objective=61586.1342600978 bound=None gap=None raw=None | 0.5269s | served=94 unserved=6 grid=0 plugs=0 | verified=True
+Price of Realism {'incumbent_abs': 35730.75098849662, 'incumbent_pct': 132.65185860064685, 'lower_pct': 103.01907293513487, 'upper_pct': 128.64101502543537, 'exact': False}
+Background overloads: nominal=0 robust=0
+Unexpected verification failures []
+Grid capacity × 1.25
+easy_lp          | Optimal | objective=25932.087809779503 bound=None gap=None raw=None | 0.0689s | served=100 unserved=0 grid=0 plugs=0 | verified=True
+nearest          | Rule | objective=25557.36974033415 bound=None gap=None raw=None | 0.0031s | served=100 unserved=0 grid=17 plugs=3 | verified=False
+greedy           | Rule | objective=27673.271813614974 bound=None gap=None raw=None | 0.0789s | served=100 unserved=0 grid=0 plugs=7 | verified=True
+rounded          | Rule | objective=25974.31694096243 bound=None gap=None raw=None | 0.0016s | served=100 unserved=0 grid=7 plugs=0 | verified=False
+hard_relaxation  | Optimal | objective=35034.43623078918 bound=None gap=None raw=None | 0.1316s | served=99 unserved=1 grid=0 plugs=0 | verified=True
+hard_milp        | Optimal | objective=37017.99730742401 bound=37017.997307424004 gap=0.0 raw=37017.997307424004 | 6.5965s | served=99 unserved=1 grid=0 plugs=0 | verified=True
+heuristic        | Heuristic SA | objective=45971.34059734781 bound=None gap=None raw=None | 0.5439s | served=97 unserved=3 grid=0 plugs=0 | verified=True
+Price of Realism {'incumbent_abs': 11085.909497644509, 'incumbent_pct': 42.74977618062743, 'lower_pct': 42.74977618062743, 'upper_pct': 42.74977618062743, 'exact': True}
+Background overloads: nominal=0 robust=0
+Unexpected verification failures []
+Grid capacity × 1.5
+easy_lp          | Optimal | objective=25680.620402388406 bound=None gap=None raw=None | 0.0694s | served=100 unserved=0 grid=0 plugs=2 | verified=True
+nearest          | Rule | objective=25557.36974033415 bound=None gap=None raw=None | 0.0032s | served=100 unserved=0 grid=9 plugs=3 | verified=False
+greedy           | Rule | objective=26157.272148754488 bound=None gap=None raw=None | 0.0777s | served=100 unserved=0 grid=0 plugs=1 | verified=True
+rounded          | Rule | objective=25638.074451608758 bound=None gap=None raw=None | 0.0021s | served=100 unserved=0 grid=3 plugs=0 | verified=False
+hard_relaxation  | Optimal | objective=34492.18611981423 bound=None gap=None raw=None | 0.1292s | served=99 unserved=1 grid=0 plugs=0 | verified=True
+hard_milp        | Optimal | objective=34904.489379169245 bound=34904.489379169245 gap=0.0 raw=34904.489379169245 | 4.8618s | served=99 unserved=1 grid=0 plugs=0 | verified=True
+heuristic        | Heuristic SA | objective=39768.06536432792 bound=None gap=None raw=None | 0.5559s | served=98 unserved=2 grid=0 plugs=0 | verified=True
+Price of Realism {'incumbent_abs': 9223.86897678084, 'incumbent_pct': 35.91762516735375, 'lower_pct': 35.91762516735375, 'upper_pct': 35.91762516735375, 'exact': True}
+Background overloads: nominal=0 robust=0
+Unexpected verification failures []
+Tariff × 0.5 | Optimization terminated successfully. (HiGHS Status 7: Optimal) | objective=19929.094866134714
+Tariff × 1.0 | Optimization terminated successfully. (HiGHS Status 7: Optimal) | objective=26935.733404282953
+Tariff × 1.5 | Optimization terminated successfully. (HiGHS Status 7: Optimal) | objective=33918.037637000794
+Tariff × 2.0 | Optimization terminated successfully. (HiGHS Status 7: Optimal) | objective=40829.3818137953
+Fleet size 20
+easy_lp          | Optimal | objective=5599.014122121982 bound=None gap=None raw=None | 0.0147s | served=20 unserved=0 grid=0 plugs=0 | verified=True
+nearest          | Rule | objective=5342.284219873091 bound=None gap=None raw=None | 0.0006s | served=20 unserved=0 grid=6 plugs=0 | verified=False
+greedy           | Rule | objective=5737.919033536152 bound=None gap=None raw=None | 0.0140s | served=20 unserved=0 grid=0 plugs=0 | verified=True
+rounded          | Rule | objective=5584.039748144171 bound=None gap=None raw=None | 0.0003s | served=20 unserved=0 grid=6 plugs=0 | verified=False
+hard_relaxation  | Optimal | objective=6587.754923346116 bound=None gap=None raw=None | 0.0275s | served=20 unserved=0 grid=0 plugs=0 | verified=True
+hard_milp        | Optimal | objective=6717.822161992558 bound=6717.822161992559 gap=0.0 raw=6717.822161992559 | 0.1999s | served=20 unserved=0 grid=0 plugs=0 | verified=True
+heuristic        | Heuristic SA | objective=6777.822161992558 bound=None gap=None raw=None | 0.2335s | served=20 unserved=0 grid=0 plugs=0 | verified=True
+Price of Realism {'incumbent_abs': 1118.808039870576, 'incumbent_pct': 19.982232862212477, 'lower_pct': 19.982232862212477, 'upper_pct': 19.982232862212477, 'exact': True}
+Background overloads: nominal=0 robust=0
+Unexpected verification failures []
+Fleet size 50
+easy_lp          | Optimal | objective=10485.466053003749 bound=None gap=None raw=None | 0.0337s | served=50 unserved=0 grid=0 plugs=0 | verified=True
+nearest          | Rule | objective=10151.463959994422 bound=None gap=None raw=None | 0.0016s | served=50 unserved=0 grid=10 plugs=0 | verified=False
+greedy           | Rule | objective=10841.923174714895 bound=None gap=None raw=None | 0.0408s | served=50 unserved=0 grid=0 plugs=0 | verified=True
+rounded          | Rule | objective=10449.255915811422 bound=None gap=None raw=None | 0.0009s | served=50 unserved=0 grid=9 plugs=0 | verified=False
+hard_relaxation  | Optimal | objective=15929.99150461732 bound=None gap=None raw=None | 0.0654s | served=49 unserved=1 grid=0 plugs=0 | verified=True
+hard_milp        | Optimal | objective=16208.03031555897 bound=16208.030315558972 gap=0.0 raw=16208.030315558972 | 0.4452s | served=49 unserved=1 grid=0 plugs=0 | verified=True
+heuristic        | Heuristic SA | objective=16333.925743745158 bound=None gap=None raw=None | 0.3383s | served=49 unserved=1 grid=0 plugs=0 | verified=True
+Price of Realism {'incumbent_abs': 5722.564262555221, 'incumbent_pct': 54.5761555435668, 'lower_pct': 54.5761555435668, 'upper_pct': 54.5761555435668, 'exact': True}
+Background overloads: nominal=0 robust=0
+Unexpected verification failures []
+Fleet size 100
+Fleet size 200
+easy_lp          | Optimal | objective=60224.31959110439 bound=None gap=None raw=None | 0.1555s | served=200 unserved=0 grid=0 plugs=24 | verified=True
+nearest          | Rule | objective=50603.40707479442 bound=None gap=None raw=None | 0.0062s | served=200 unserved=0 grid=73 plugs=13 | verified=False
+greedy           | Rule | objective=92912.44192790409 bound=None gap=None raw=None | 0.1161s | served=193 unserved=7 grid=0 plugs=0 | verified=True
+rounded          | Rule | objective=60277.51227434654 bound=None gap=None raw=None | 0.0031s | served=200 unserved=0 grid=75 plugs=17 | verified=False
+hard_relaxation  | Optimal | objective=140935.06097868166 bound=None gap=None raw=None | 0.3046s | served=184.565 unserved=15.4351 grid=0 plugs=0 | verified=True
+hard_milp        | Limit reached | objective=265602.9407312041 bound=153393.00445668548 gap=0.42247249208011406 raw=265602.94073120406 | 10.1050s | served=155 unserved=45 grid=0 plugs=0 | verified=True
+heuristic        | Heuristic SA | objective=222278.20505441973 bound=None gap=None raw=None | 0.7421s | served=166 unserved=34 grid=0 plugs=0 | verified=True
+Price of Realism {'incumbent_abs': 205378.6211400997, 'incumbent_pct': 341.02273389641715, 'lower_pct': 154.7027604432128, 'upper_pct': 269.08379631947224, 'exact': False}
+Background overloads: nominal=0 robust=0
+Unexpected verification failures []
+Saved /home/tanush/Downloads/EV_FLEET-main/results/experiments_results.json
+
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -u -B /home/tanush/Downloads/EV_FLEET-main/plots.py
+Saved eight optimization figures to figures/
+
+$ /home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -u -B /home/tanush/Downloads/EV_FLEET-main/make_slides.py
+Saved EV_Fleet_Optimization_Final.pptx
+
+ALL PIPELINE STEPS COMPLETED

@@ -1,0 +1,28 @@
+{
+  "command": [
+    "/home/tanush/Downloads/EV_FLEET-main/.venv/bin/python",
+    "-B",
+    "-u",
+    "experiments.py",
+    "--section",
+    "comparison",
+    "--K",
+    "50",
+    "--seed",
+    "17",
+    "--time-limit",
+    "10.0",
+    "--output",
+    "/home/tanush/Downloads/EV_FLEET-main/sample_results/fleet_50/seed_17/results.json"
+  ],
+  "shell_command": "/home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -B -u experiments.py --section comparison --K 50 --seed 17 --time-limit 10.0 --output /home/tanush/Downloads/EV_FLEET-main/sample_results/fleet_50/seed_17/results.json",
+  "cwd": "/home/tanush/Downloads/EV_FLEET-main",
+  "environment": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1"
+  },
+  "exit_status": 0,
+  "elapsed_sec": 2.134659452000051,
+  "stdout": "terminal_output.txt",
+  "stderr": "stderr.txt"
+}

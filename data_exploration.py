@@ -1,7 +1,7 @@
 """Audit ev_charging_dataset.csv and location_dataset.csv and map columns to model parameters."""
-import json
-import os
 import pandas as pd
+
+from project_io import LOCATION_FILE, RESULTS, read_ev, write_json
 
 
 COLUMN_MAPPING = {
@@ -52,9 +52,8 @@ def audit_dataframe(df: pd.DataFrame, name: str) -> dict:
 
 
 def main():
-    os.makedirs("results", exist_ok=True)
-    ev = pd.read_csv("ev_charging_dataset.csv")
-    loc = pd.read_csv("location_dataset.csv")
+    ev = read_ev()
+    loc = pd.read_csv(LOCATION_FILE)
 
     ev_audit = audit_dataframe(ev, "ev_charging_dataset.csv")
     loc_audit = audit_dataframe(loc, "location_dataset.csv")
@@ -81,6 +80,9 @@ def main():
         "loc_audit": loc_audit,
         "diagnostics": {
             "soc_below_15_pct": soc_below_15,
+            "first_timestamp": str(ev["Date_Time"].min()),
+            "last_timestamp": str(ev["Date_Time"].max()),
+            "duplicate_timestamps": int(ev["Date_Time"].duplicated().sum()),
             "corr_load_traffic": corr_load_traffic,
             "corr_load_temp": corr_load_temp,
             "corr_queue_load": corr_queue_load,
@@ -88,8 +90,7 @@ def main():
         },
         "column_mapping": COLUMN_MAPPING,
     }
-    with open("results/data_audit.json", "w") as f:
-        json.dump(output, f, indent=2)
+    write_json(RESULTS / "data_audit.json", output)
     print("\nSaved results/data_audit.json")
 
 

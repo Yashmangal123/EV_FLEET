@@ -1,0 +1,20 @@
+{
+  "command": [
+    "/home/tanush/Downloads/EV_FLEET-main/.venv/bin/python",
+    "-B",
+    "-u",
+    "run_all.py",
+    "--time-limit",
+    "10.0"
+  ],
+  "shell_command": "/home/tanush/Downloads/EV_FLEET-main/.venv/bin/python -B -u run_all.py --time-limit 10.0",
+  "cwd": "/home/tanush/Downloads/EV_FLEET-main",
+  "environment": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1"
+  },
+  "exit_status": 1,
+  "elapsed_sec": 20.22450371100058,
+  "stdout": "terminal_output.txt",
+  "stderr": "stderr.txt"
+}

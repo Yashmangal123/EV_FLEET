@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "/home/tanush/Downloads/EV_FLEET-main/hard_milp.py", line 99, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/tanush/Downloads/EV_FLEET-main/hard_milp.py", line 90, in main
+    full = run(args.K)
+           ^^^^^^^^^^^
+  File "/home/tanush/Downloads/EV_FLEET-main/hard_milp.py", line 86, in run
+    result = solve_hard_milp(sc, options, weights, time_limit=args.time_limit)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/tanush/Downloads/EV_FLEET-main/hard_milp.py", line 57, in solve_hard_milp
+    raise RuntimeError("HiGHS incumbent failed feasibility or objective checks")
+RuntimeError: HiGHS incumbent failed feasibility or objective checks
+Traceback (most recent call last):
+  File "/home/tanush/Downloads/EV_FLEET-main/run_all.py", line 27, in <module>
+    main()
+  File "/home/tanush/Downloads/EV_FLEET-main/run_all.py", line 22, in main
+    subprocess.run(command, cwd=ROOT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/tanush/Downloads/EV_FLEET-main/.venv/bin/python', '-u', '-B', '/home/tanush/Downloads/EV_FLEET-main/hard_milp.py', '--time-limit', '10.0']' returned non-zero exit status 1.

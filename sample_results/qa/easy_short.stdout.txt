@@ -1,0 +1,9 @@
+20 vehicles, 4 stations, 1348 options
+Status Optimization terminated successfully. (HiGHS Status 7: Optimal)
+Optimal continuous objective 7704.96
+Largest-share choices {'direct': 11, 'station': 9, 'fail': 0}; nominal grid overloads 8
+Vehicle 0: A to S | direct
+Vehicle 1: C to V | charge at D at 20:30
+Vehicle 2: B to U | charge at D at 16:00
+Vehicle 3: A to V | direct
+Vehicle 4: O to M | direct
